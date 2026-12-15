@@ -1,0 +1,102 @@
+---
+import '@fontsource-variable/hanken-grotesk';
+import '../style.css';
+import valley from '../assets/valley.webp?url';
+import Install from '../Install.astro';
+
+const repo = 'https://github.com/rohan-prasen/lazel';
+const docs = repo + '#configure-a-workspace';
+const changelog = repo + '/blob/main/CHANGELOG.md';
+const builds = [
+  {
+    label: 'First run',
+    output: ['cache miss generator:build', 'running generator:build', 'cache miss app:build', 'running app:build'],
+  },
+  {
+    label: 'Cached run',
+    output: ['cache hit generator:build', 'cache hit app:build'],
+  },
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lazel — Task runner for mixed-language monorepos</title>
+    <meta name="description" content="Run builds, tests, and lint tasks across languages with one lazel.toml. Lazel is an open-source Rust CLI for macOS, Linux, and Windows." />
+    <link rel="icon" href="/light.png" />
+    <link rel="icon" href="/dark.png" media="(prefers-color-scheme: dark)" />
+  </head>
+  <body>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" /></symbol>
+      <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13" /></symbol>
+    </svg>
+    <main>
+      <section class="hero" aria-labelledby="intro">
+        <img class="valley" src={valley} alt="" fetchpriority="high" width="1672" height="941" />
+        <header class="wrap">
+          <a class="brand" href="/" aria-label="Lazel home">
+            <img src="/light.png" width="38" height="38" alt="" />Lazel
+          </a>
+          <nav aria-label="Main">
+            <a href="#example">How it works</a>
+            <a href={docs}>Docs</a>
+            <a href={changelog}>Changelog</a>
+          </nav>
+          <a class="github" href={repo} aria-label="View Lazel on GitHub">
+            <svg aria-hidden="true" viewBox="0 0 16 16" fill="currentColor" width="21" height="21">
+              <path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.39v-1.49c-2.23.48-2.7-1.07-2.7-1.07-.36-.93-.89-1.17-.89-1.17-.72-.5.06-.49.06-.49.8.06 1.22.83 1.22.83.72 1.22 1.87.87 2.32.66.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.96 0-.88.32-1.6.83-2.16-.08-.2-.36-1.02.08-2.13 0 0 .68-.22 2.2.82A7.7 7.7 0 0 1 8 3.7c.68 0 1.36.09 2 .27 1.52-1.04 2.2-.82 2.2-.82.44 1.11.16 1.93.08 2.13.51.56.83 1.28.83 2.16 0 3.08-1.87 3.75-3.66 3.95.29.25.55.74.55 1.5v2.31c0 .22.14.46.55.39A8 8 0 0 0 8 0Z" />
+            </svg>
+            <span>GitHub</span><svg class="icon" aria-hidden="true"><use href="#external" /></svg>
+          </a>
+        </header>
+        <div class="intro">
+          <h1 id="intro">One command.<br />Every language.</h1>
+          <p>Lazel runs build, test, and lint tasks across your mixed&#8209;language monorepo from a single <code>lazel.toml</code> file.</p>
+          <div class="actions">
+            <a href="#install" class="button primary">
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m4 5 7 7-7 7m9 0h7" /></svg>
+              Install Lazel
+            </a>
+            <a href={docs} class="button secondary">
+              Read the docs <svg class="icon" aria-hidden="true"><use href="#arrow" /></svg>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section id="example" class="example wrap" aria-labelledby="how">
+        <div>
+          <h2 id="how">From Rust to Python<br />in one run.</h2>
+          <p>The Python app needs a file from a Rust generator. Declare that dependency in <code>lazel.toml</code> and Lazel builds the generator first.</p>
+          <p>Both tasks opt into local caching. Run the same command again with unchanged inputs and Lazel restores their outputs.</p>
+          <a class="text-link" href={repo + '/tree/main/examples/mixed-language'}>
+            Explore the example <svg class="icon" aria-hidden="true"><use href="#external" /></svg>
+          </a>
+        </div>
+        <div class="terminal">
+          <div class="choices" role="group" aria-label="Example build">
+            {builds.map(({label}, i) => (
+              <label><input type="radio" name="build" checked={i === 0} />{label}</label>
+            ))}
+          </div>
+          <pre><code><span>$</span> lazel run app:build</code></pre>
+          {builds.map(({output}) => (
+            <samp>{output.map(line => <span><b>lazel:</b> {line}</span>)}</samp>
+          ))}
+        </div>
+      </section>
+
+      <Install />
+    </main>
+    <footer class="wrap">
+      <a class="brand" href="/" aria-label="Lazel home"><img src="/dark.png" width="32" height="32" alt="" />Lazel</a>
+      <a href={docs}>Docs</a>
+      <a href={changelog}>Changelog</a>
+      <a href={repo}>GitHub</a>
+      <a href={repo + '#license'}>MIT / Apache 2.0</a>
+    </footer>
+  </body>
+</html>
