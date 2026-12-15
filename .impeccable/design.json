@@ -1,0 +1,297 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-15T18:23:06Z",
+  "title": "Design System: Lazel",
+  "extensions": {
+    "colorMeta": {
+      "ink": {
+        "displayName": "Ink",
+        "role": "neutral",
+        "canonical": "#141d4a",
+        "tonalRamp": [
+          "oklch(15% 0.037 271)",
+          "oklch(27% 0.074 271)",
+          "oklch(38% 0.092 271)",
+          "oklch(49% 0.092 271)",
+          "oklch(61% 0.092 271)",
+          "oklch(72% 0.092 271)",
+          "oklch(84% 0.069 271)",
+          "oklch(95% 0.026 271)"
+        ]
+      },
+      "sky": {
+        "displayName": "Dawn sky",
+        "role": "neutral",
+        "canonical": "#b5ccfc",
+        "tonalRamp": [
+          "oklch(15% 0.030 265)",
+          "oklch(27% 0.061 265)",
+          "oklch(38% 0.076 265)",
+          "oklch(49% 0.076 265)",
+          "oklch(61% 0.076 265)",
+          "oklch(72% 0.076 265)",
+          "oklch(84% 0.057 265)",
+          "oklch(95% 0.021 265)"
+        ]
+      },
+      "night": {
+        "displayName": "Night",
+        "role": "neutral",
+        "canonical": "#07183d",
+        "tonalRamp": [
+          "oklch(15% 0.031 265)",
+          "oklch(27% 0.062 265)",
+          "oklch(38% 0.078 265)",
+          "oklch(49% 0.078 265)",
+          "oklch(61% 0.078 265)",
+          "oklch(72% 0.078 265)",
+          "oklch(84% 0.058 265)",
+          "oklch(95% 0.022 265)"
+        ]
+      },
+      "line": {
+        "displayName": "Slate",
+        "role": "neutral",
+        "canonical": "#34446a",
+        "tonalRamp": [
+          "oklch(15% 0.027 266)",
+          "oklch(27% 0.054 266)",
+          "oklch(38% 0.068 266)",
+          "oklch(49% 0.068 266)",
+          "oklch(61% 0.068 266)",
+          "oklch(72% 0.068 266)",
+          "oklch(84% 0.051 266)",
+          "oklch(95% 0.019 266)"
+        ]
+      },
+      "peach": {
+        "displayName": "Apricot",
+        "role": "secondary",
+        "canonical": "#ffccaa",
+        "tonalRamp": [
+          "oklch(15% 0.031 55)",
+          "oklch(27% 0.062 55)",
+          "oklch(38% 0.077 55)",
+          "oklch(49% 0.077 55)",
+          "oklch(61% 0.077 55)",
+          "oklch(72% 0.077 55)",
+          "oklch(84% 0.058 55)",
+          "oklch(95% 0.022 55)"
+        ]
+      },
+      "terminal": {
+        "displayName": "Terminal",
+        "role": "neutral",
+        "canonical": "#040f2a",
+        "tonalRamp": [
+          "oklch(15% 0.024 266)",
+          "oklch(27% 0.049 266)",
+          "oklch(38% 0.061 266)",
+          "oklch(49% 0.061 266)",
+          "oklch(61% 0.061 266)",
+          "oklch(72% 0.061 266)",
+          "oklch(84% 0.046 266)",
+          "oklch(95% 0.017 266)"
+        ]
+      },
+      "snow": {
+        "displayName": "Snow",
+        "role": "neutral",
+        "canonical": "#f6f8ff",
+        "tonalRamp": [
+          "oklch(15% 0.004 266)",
+          "oklch(27% 0.008 266)",
+          "oklch(38% 0.010 266)",
+          "oklch(49% 0.010 266)",
+          "oklch(61% 0.010 266)",
+          "oklch(72% 0.010 266)",
+          "oklch(84% 0.007 266)",
+          "oklch(95% 0.003 266)"
+        ]
+      },
+      "muted": {
+        "displayName": "Mist",
+        "role": "neutral",
+        "canonical": "#c4d1f2",
+        "tonalRamp": [
+          "oklch(15% 0.020 267)",
+          "oklch(27% 0.040 267)",
+          "oklch(38% 0.050 267)",
+          "oklch(49% 0.050 267)",
+          "oklch(61% 0.050 267)",
+          "oklch(72% 0.050 267)",
+          "oklch(84% 0.038 267)",
+          "oklch(95% 0.014 267)"
+        ]
+      },
+      "cache": {
+        "displayName": "Mint",
+        "role": "tertiary",
+        "canonical": "#aaeadd",
+        "tonalRamp": [
+          "oklch(15% 0.028 181)",
+          "oklch(27% 0.056 181)",
+          "oklch(38% 0.070 181)",
+          "oklch(49% 0.070 181)",
+          "oklch(61% 0.070 181)",
+          "oklch(72% 0.070 181)",
+          "oklch(84% 0.053 181)",
+          "oklch(95% 0.020 181)"
+        ]
+      },
+      "primary": {
+        "displayName": "Indigo",
+        "role": "primary",
+        "canonical": "#192354",
+        "tonalRamp": [
+          "oklch(15% 0.038 270)",
+          "oklch(27% 0.075 270)",
+          "oklch(38% 0.094 270)",
+          "oklch(49% 0.094 270)",
+          "oklch(61% 0.094 270)",
+          "oklch(72% 0.094 270)",
+          "oklch(84% 0.071 270)",
+          "oklch(95% 0.026 270)"
+        ]
+      },
+      "secondary": {
+        "displayName": "Porcelain",
+        "role": "secondary",
+        "canonical": "#fffdf9ed",
+        "tonalRamp": [
+          "oklch(15% 0.002 85)",
+          "oklch(27% 0.005 85)",
+          "oklch(38% 0.006 85)",
+          "oklch(49% 0.006 85)",
+          "oklch(61% 0.006 85)",
+          "oklch(72% 0.006 85)",
+          "oklch(84% 0.005 85)",
+          "oklch(95% 0.002 85)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Hero heading"
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section headings"
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Section paragraphs"
+      },
+      "action": {
+        "displayName": "Action",
+        "purpose": "Hero action links"
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "Terminal output"
+      }
+    },
+    "shadows": [
+      {
+        "name": "install",
+        "value": "0 4px 9px #16234923",
+        "purpose": "Lift the main action off the sky."
+      }
+    ],
+    "motion": [
+      {
+        "name": "action",
+        "value": "background .18s ease",
+        "purpose": "Action hover."
+      },
+      {
+        "name": "print",
+        "value": ".42s cubic-bezier(.16,1,.3,1)",
+        "purpose": "Reveal output at 90ms intervals only when motion is allowed."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "stack",
+        "value": "940px"
+      },
+      {
+        "name": "mobile",
+        "value": "690px"
+      },
+      {
+        "name": "compact",
+        "value": "365px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Install Lazel",
+      "kind": "button",
+      "refersTo": "install",
+      "description": "Main action on sky.",
+      "html": "<a href=\"#install\" class=\"ds-action\"><svg aria-hidden=\"true\" width=\"1.18em\" height=\"1.18em\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"><path d=\"m4 5 7 7-7 7m9 0h7\"/></svg>Install Lazel</a>",
+      "css": ".ds-action{box-sizing:border-box;display:inline-flex;align-items:center;gap:10px;border-radius:10px;padding:0 24px;min-height:56px;font:680 1.1rem/1.5 'Hanken Grotesk Variable',sans-serif;text-decoration:none;transition:background .18s ease;background:#192354;color:white;box-shadow:0 4px 9px #16234923}.ds-action:hover,.ds-action:active{background:#2b3a7d}.ds-action:focus-visible{outline:3px solid var(--ink,#141d4a);outline-offset:4px}"
+    },
+    {
+      "name": "Read the docs",
+      "kind": "button",
+      "refersTo": "docs",
+      "description": "Secondary action on sky.",
+      "html": "<a href=\"https://github.com/rohan-prasen/lazel#configure-a-workspace\" class=\"ds-action\">Read the docs<svg aria-hidden=\"true\" width=\"1.18em\" height=\"1.18em\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"><path d=\"M4 12h16m-7-7 7 7-7 7\"/></svg></a>",
+      "css": ".ds-action{box-sizing:border-box;display:inline-flex;align-items:center;gap:10px;border-radius:10px;padding:0 24px;min-height:56px;font:680 1.1rem/1.5 'Hanken Grotesk Variable',sans-serif;text-decoration:none;transition:background .18s ease;background:#fffdf9ed;color:var(--ink,#141d4a);border:1px solid #19235422}.ds-action:hover,.ds-action:active{background:white}.ds-action:focus-visible{outline:3px solid currentColor;outline-offset:4px}"
+    },
+    {
+      "name": "Run selection",
+      "kind": "input",
+      "refersTo": "choice-selected",
+      "description": "The current run is underlined.",
+      "html": "<div class=\"ds-choices\" role=\"group\" aria-label=\"Example build\"><label><input type=\"radio\" name=\"build\" checked>First run</label><label><input type=\"radio\" name=\"build\">Cached run</label></div>",
+      "css": ".ds-choices{font:610 1rem/1.5 'Hanken Grotesk Variable',sans-serif;display:flex;gap:1.5rem;padding:0 6%;background:#112650}.ds-choices label{position:relative;display:flex;align-items:center;min-height:54px;box-sizing:border-box;border-bottom:2px solid transparent;color:#b4c3e7;cursor:pointer}.ds-choices input{position:absolute;opacity:0}.ds-choices label:has(:checked){color:var(--peach,#ffccaa);border-color:currentColor}.ds-choices label:hover,.ds-choices label:active{color:white}.ds-choices label:has(:focus-visible){outline:3px solid currentColor;outline-offset:4px}"
+    },
+    {
+      "name": "Cached output",
+      "kind": "custom",
+      "refersTo": "terminal",
+      "description": "Cached results under a fixed command.",
+      "html": "<div class=\"ds-term\"><code><b>$</b> lazel run app:build</code><samp><b>lazel:</b> cache hit generator:build<br><b>lazel:</b> cache hit app:build</samp></div>",
+      "css": ".ds-term{background:#040f2a;color:#f6f8ff;border:1px solid var(--line,#34446a);border-radius:14px}.ds-term code,.ds-term samp{display:block;padding:6%;font:clamp(.83rem,1.26vw,1.06rem)/1.9 'SFMono-Regular',Consolas,'Liberation Mono',monospace}.ds-term samp{padding-top:0;color:#aaeadd;min-height:10em;box-sizing:border-box}.ds-term b{color:var(--peach,#ffccaa);font-weight:500}"
+    },
+    {
+      "name": "Copy command",
+      "kind": "button",
+      "refersTo": "copy",
+      "description": "Copy control beside an installer command.",
+      "html": "<button type=\"button\" class=\"ds-copy\" aria-label=\"Copy install command\"><svg aria-hidden=\"true\" width=\"1.18em\" height=\"1.18em\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"><rect x=\"8\" y=\"8\" width=\"13\" height=\"13\" rx=\"2\"/><path d=\"M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1\"/></svg></button>",
+      "css": ".ds-copy{font:1rem/1.5 'Hanken Grotesk Variable',sans-serif;background:#1b315c;color:white;border:none;border-radius:8px;width:44px;height:44px;cursor:pointer}.ds-copy svg{vertical-align:middle}.ds-copy:hover,.ds-copy:active{background:#304b81}.ds-copy:focus-visible{outline:3px solid currentColor;outline-offset:4px}"
+    },
+    {
+      "name": "Main navigation",
+      "kind": "nav",
+      "refersTo": "navigation",
+      "description": "Text links in the open header.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Main\"><a href=\"#example\">How it works</a><a href=\"https://github.com/rohan-prasen/lazel#configure-a-workspace\">Docs</a><a href=\"https://github.com/rohan-prasen/lazel/blob/main/CHANGELOG.md\">Changelog</a></nav>",
+      "css": ".ds-nav{display:flex;gap:clamp(24px,3.2vw,54px);font:600 1.03rem/1.5 'Hanken Grotesk Variable',sans-serif;background:var(--sky,#b5ccfc);color:var(--ink,#141d4a)}.ds-nav a{color:inherit;text-decoration:none;text-underline-offset:.25em;padding-block:10px}.ds-nav a:hover,.ds-nav a:active{text-decoration:underline}.ds-nav a:focus-visible{outline:3px solid currentColor;outline-offset:4px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Mountain trails",
+    "overview": "The pixel landscape gives Lazel a sense of scale. The sky leaves room for a short headline, while the dark foreground leads into the terminal.\n\nThe river catches the dawn light. The same apricot draws attention to a prompt, a link or the current choice.",
+    "keyCharacteristics": [
+      "Open sky above a full-width valley",
+      "Tight headings and spacious command output",
+      "Underlined choices on deep navy"
+    ],
+    "rules": [],
+    "dos": [
+      "Do keep the heading and actions against clear sky.",
+      "Do keep commands selectable as text."
+    ],
+    "donts": [
+      "Don't rely on color alone to identify the selected run or platform.",
+      "Don't animate terminal output when reduced motion is requested."
+    ]
+  }
+}
