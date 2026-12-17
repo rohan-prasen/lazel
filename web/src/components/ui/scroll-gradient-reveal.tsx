@@ -337,7 +337,11 @@ export function ScrollGradientReveal({
     const draw = () => {
       const s = settingsRef.current;
       const reveal = revealOf(shown);
-      if (!gl && fadeRef.current) fadeRef.current.style.opacity = String(reveal);
+      if (!gl && fadeRef.current) {
+        // Matching endpoints still need a visible transition between the two captions.
+        const same = s.colorList[0] === s.colorList.at(-1);
+        fadeRef.current.style.opacity = String(same ? Math.sin(Math.PI * reveal) : reveal);
+      }
       if (!gl) return;
       if (colorsFor !== s.colorKey) {
         colors = new Float32Array(MAX_COLORS * 3);
@@ -495,7 +499,11 @@ export function ScrollGradientReveal({
             ref={fadeRef}
             aria-hidden="true"
             className="absolute inset-0"
-            style={{ background: afterColor, opacity: 0, display: noGL ? "block" : "none" }}
+            style={{
+              background: beforeColor === afterColor ? gradient[0] : afterColor,
+              opacity: 0,
+              display: noGL ? "block" : "none",
+            }}
           />
           {showBefore && (
             <div

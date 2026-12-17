@@ -1,5 +1,6 @@
 ---
 import '../style.css';
+import ScrollGradientReveal from '@/components/ui/scroll-gradient-reveal';
 import TaskGraph from '../TaskGraph.astro';
 import Install from '../Install.astro';
 
@@ -240,6 +241,32 @@ const warmTrace = [
           </div>
         </div>
       </section>
+
+      <ScrollGradientReveal
+        client:visible={{ rootMargin: "400px" }}
+        className="build-reveal"
+        label="Parallel build example"
+        beforeColor="#161a20"
+        gradient={["#514027", "#f2a900", "#ffce64", "#985614", "#34281c"]}
+        afterColor="#161a20"
+        scrollLength={2.15}
+        waveHeight={0.52}
+        waveWidth={0.34}
+        beforeText="Build the core once."
+        beforeText2="Then split the work."
+        beforeTextColor="#eef2f7"
+        beforeTextColor2="#f2a900"
+        afterText="API and web"
+        afterText2="build in parallel."
+        afterTextColor="#eef2f7"
+        afterTextColor2="#f2a900"
+        fontFamily="var(--font-display)"
+        fontWeight={700}
+        fontSize={82}
+        tabletFontSize={64}
+        phoneFontSize={34}
+        letterSpacing="-0.025em"
+      />
 
       <section id="scheduler" class="page-section" aria-labelledby="scheduler-title">
         <div class="wrap">

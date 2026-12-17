@@ -228,3 +228,5 @@ Work began at `d95e4b8`. The Rust 2024 package used Clap for argument parsing an
 - 2026-12-18 — Installed React, Astro integration, Tailwind, TypeScript and shadcn class utilities in the website package.
 - 2026-12-18 — Configured Astro React islands, Tailwind, TypeScript aliases, and the shadcn UI directory with the shared cn utility.
 - 2026-12-18 — Added both supplied WebGL components and their demos at /demo/, with keyboard replay and the upstream MIT notice.
+- 2026-12-18 — Integrated a saffron scroll transition before the benchmarks and a replayable Lazel glass mark at installation, with lazy loading and reduced motion.
+- 2026-12-18 — Verified shadcn paths, documented setup, and improved the gradient and static logo fallbacks for browsers without WebGL.

@@ -1520,3 +1520,47 @@ h1 span {
   letter-spacing: inherit;
   max-width: none;
 }
+
+.install-intro {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+.install-intro p {
+  margin-top: 14px;
+}
+.install-mark {
+  width: clamp(156px, 20vw, 240px);
+  aspect-ratio: 1;
+  flex: none;
+}
+@media (max-width: 680px) {
+  .install-intro {
+    display: block;
+    position: relative;
+  }
+  .install-intro h2 {
+    padding-right: 80px;
+  }
+  .install-mark {
+    position: absolute;
+    top: -30px;
+    right: 0;
+    width: 88px;
+  }
+  .install-intro p {
+    margin-top: 30px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .build-reveal {
+    display: none;
+  }
+}
+@media (scripting: none) {
+  .build-reveal,
+  .install-mark {
+    display: none;
+  }
+}

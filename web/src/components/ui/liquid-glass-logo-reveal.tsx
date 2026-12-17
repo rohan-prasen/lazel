@@ -994,6 +994,7 @@ export function GlassIconReveal({
   }, [settings, loop, speed, time]);
 
   React.useEffect(() => {
+    if (!engineRef.current) return;
     let cancelled = false;
     loadLogo(logo).then(
       (data) => {
@@ -1012,16 +1013,20 @@ export function GlassIconReveal({
   return (
     <div
       ref={wrapRef}
-      role="button"
-      tabIndex={0}
+      role={fallback ? "img" : "button"}
+      tabIndex={fallback ? undefined : 0}
       onKeyDown={(event) => {
         if (event.key === "Enter" || event.key === " ") {
           event.preventDefault();
           event.currentTarget.click();
         }
       }}
-      aria-label={label}
-      className={cn("relative isolate cursor-pointer overflow-hidden select-none", className)}
+      aria-label={fallback ? label : `Replay ${label} reveal`}
+      className={cn(
+        "relative isolate overflow-hidden select-none",
+        !fallback && "cursor-pointer",
+        className,
+      )}
       style={{ backgroundColor: settings.background, ...style }}
       onClick={(e) => {
         engineRef.current?.replay();

@@ -55,3 +55,13 @@ test("example commands use supported flags and TOML annotations stay out of copi
   assert.match(toml, /^\s*\[projects.generator\]/);
   assert.doesNotMatch(toml, /^\s*\d/m);
 });
+
+test("homepage reveals are lazy and the original demos remain available", () => {
+  const demo = readFileSync(new URL("../dist/demo/index.html", import.meta.url), "utf8");
+  const reveal = html.indexOf('aria-label="Parallel build example"');
+  assert.ok(reveal > html.indexOf('id="config"') && reveal < html.indexOf('id="scheduler"'));
+  assert.match(html, /aria-label="Replay Lazel logo reveal"/);
+  assert.equal(html.match(/client="visible"/g)?.length, 2);
+  assert.match(demo, /reveal the glow/);
+  assert.match(demo, /aria-label="Replay 21st.dev reveal"/);
+});
