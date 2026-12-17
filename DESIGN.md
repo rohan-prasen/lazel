@@ -1,138 +1,184 @@
 ---
 name: Lazel
-description: Mountain trails for the Lazel website
+description: A machinist’s routing plate for mixed-language builds.
 colors:
-  ink: "#141d4a"
-  sky: "#b5ccfc"
-  night: "#07183d"
-  line: "#34446a"
-  peach: "#ffccaa"
-  terminal: "#040f2a"
-  snow: "#f6f8ff"
-  muted: "#c4d1f2"
-  cache: "#aaeadd"
-  primary: "#192354"
-  secondary: "#fffdf9ed"
+  bg-bench: "#161a20"
+  bg-plate: "#1c2127"
+  bg-plate-alt: "#262d35"
+  bg-well: "#0d1015"
+  bg-row-hover: "#212833"
+  ink: "#eef2f7"
+  ink-secondary: "#b9c5d4"
+  ink-muted: "#93a3b8"
+  ink-on-signal: "#121519"
+  rule: "#2d3745"
+  rule-strong: "#435064"
+  signal: "#f2a900"
+  signal-hover: "#ffbc1f"
+  signal-tint: rgba(242, 169, 0, 0.13)
+  cache-hit: "#34d399"
+  cache-tint: rgba(52, 211, 153, 0.13)
 typography:
   display:
-    fontFamily: "Hanken Grotesk Variable, sans-serif"
-    fontSize: "clamp(4rem, min(7.25vw, 11.3svh), 6rem)"
-    fontWeight: 740
+    fontFamily: Barlow Semi Condensed, sans-serif
+    fontSize: clamp(3rem, 5.45vw, 4.95rem)
+    fontWeight: 700
     lineHeight: 1.02
-    letterSpacing: "-.04em"
+    letterSpacing: "-0.025em"
   headline:
-    fontFamily: "Hanken Grotesk Variable, sans-serif"
-    fontSize: "clamp(2.5rem, 4.2vw, 4rem)"
-    fontWeight: 740
-    lineHeight: 1.02
-    letterSpacing: "-.04em"
+    fontFamily: Barlow Semi Condensed, sans-serif
+    fontSize: clamp(2rem, 3.2vw, 2.85rem)
+    fontWeight: 700
+    lineHeight: 1.07
+    letterSpacing: "-0.022em"
+  title:
+    fontFamily: Barlow Semi Condensed, sans-serif
+    fontSize: clamp(1.22rem, 1.6vw, 1.42rem)
+    fontWeight: 700
+    lineHeight: 1.2
+    letterSpacing: "-0.015em"
   body:
-    fontFamily: "Hanken Grotesk Variable, sans-serif"
-    fontSize: "1.15rem"
-    lineHeight: 1.6
-  action:
-    fontFamily: "Hanken Grotesk Variable, sans-serif"
-    fontSize: "1.1rem"
-    fontWeight: 680
-  code:
-    fontFamily: "SFMono-Regular, Consolas, Liberation Mono, monospace"
-    lineHeight: 1.9
+    fontFamily: Barlow, sans-serif
+    fontSize: 1.0625rem
+    fontWeight: 400
+    lineHeight: 1.62
+  trace:
+    fontFamily: JetBrains Mono, monospace
+    fontSize: 0.84rem
+    fontWeight: 400
+    lineHeight: 1.68
 rounded:
-  inline: "4px"
-  copy: "8px"
-  action: "10px"
-  terminal: "14px"
+  plate: 12px
+  control: 8px
+  pill: 999px
 spacing:
-  icon: "8px"
-  choices: "1.5rem"
-  section: "clamp(76px, 9vw, 144px)"
+  gutter: clamp(20px, 4vw, 40px)
+  section: clamp(76px, 9vw, 124px)
+  compact: 68px
 components:
-  install:
-    backgroundColor: "{colors.primary}"
-    textColor: "#ffffff"
-    typography: "{typography.action}"
-    rounded: "{rounded.action}"
-    padding: "0 24px"
-  docs:
-    backgroundColor: "{colors.secondary}"
+  button-primary:
+    backgroundColor: "{colors.signal}"
+    textColor: "{colors.ink-on-signal}"
+    rounded: "{rounded.control}"
+    padding: 0 22px
+  button-secondary:
+    backgroundColor: "{colors.bg-plate-alt}"
     textColor: "{colors.ink}"
-    typography: "{typography.action}"
-    rounded: "{rounded.action}"
-    padding: "0 24px"
-  choice-selected:
-    textColor: "{colors.peach}"
-  terminal:
-    backgroundColor: "{colors.terminal}"
-    textColor: "{colors.snow}"
-    rounded: "{rounded.terminal}"
-    typography: "{typography.code}"
+    rounded: "{rounded.control}"
+    padding: 0 22px
   copy:
-    backgroundColor: "#1b315c"
-    textColor: "#ffffff"
-    rounded: "{rounded.copy}"
-    size: "44px"
-  navigation:
+    backgroundColor: "{colors.bg-plate-alt}"
     textColor: "{colors.ink}"
+    rounded: "{rounded.control}"
+    padding: 0 16px
+  run-mode:
+    textColor: "{colors.ink-muted}"
+    padding: 4px 2px
+  navigation:
+    textColor: "{colors.ink-secondary}"
+    padding: 8px 0
+  trace:
+    backgroundColor: "{colors.bg-well}"
+    textColor: "{colors.ink-secondary}"
+    typography: "{typography.trace}"
+    padding: 14px 18px 16px
+  planned:
+    backgroundColor: "{colors.bg-well}"
+    textColor: "{colors.ink-secondary}"
+    rounded: "{rounded.pill}"
+    padding: 3px 10px
 ---
 
 # Design System: Lazel
 
 ## Overview
 
-**Creative North Star: "Mountain trails"**
+**Creative North Star: "Machinist routing plate"**
 
-The pixel landscape gives Lazel a sense of scale. The sky leaves room for a short headline, while the dark foreground leads into the terminal.
+A machinist’s routing plate shows where a part goes next. Lazel gives a build the same treatment. Follow the connections between tasks, then read the command and its output directly below the graph.
 
-The river catches the dawn light. The same apricot draws attention to a prompt, a link or the current choice.
+A dark bench surrounds lighter panels. Fine seams separate the controls from the work. Commands sit in recessed wells so a developer can distinguish the text to copy from the explanation beside it.
 
-**Key Characteristics:**
+**Key Characteristics**
 
-- Open sky above a full-width valley
-- Tight headings and spacious command output
-- Underlined choices on deep navy
+- Condensed headings and tabular figures
+- Saffron controls and mint cache hits
+- Dependency paths paired with terminal output
 
 ## Colors
 
+Gunmetal surfaces make the active route easy to spot.
+
 ### Primary
 
-Use indigo for the main action, ink for text on sky and apricot for interactive details on night. Reserve mint for cache hits.
+- **Safety saffron** marks the install action, the second line of the headline, selected controls and active routes. Use dark ink on solid saffron.
+
+### Secondary
+
+- **Mint** links cache hits in the trace to restored timings. It also distinguishes TOML strings from keys and marks shipped releases.
 
 ### Neutral
 
-Snow marks headings and commands. Muted blue carries paragraphs and first-run output. A slate line separates the darker terminal from the page.
+- **Bench**, **plate** and **well** separate the page, the instrument and the output. Use the lighter alternate plate for rails.
+- **Ink** carries headings and values. Secondary ink carries explanations. Muted ink labels supporting details.
+
+**The Linked Trace Rule.** When the selected run changes, update the graph, command and output together.
 
 ## Typography
 
-Hanken Grotesk Variable carries headings, prose and controls. Balance headings over short lines. Keep introductory copy within 30em on desktop and 24em on phones. Use the monospace stack for commands, output and filenames.
+Barlow Semi Condensed and Barlow fall back to sans-serif. JetBrains Mono falls back to monospace.
+
+### Hierarchy
+
+- **Display and headline** use tight tracking and a heavy weight. Keep the headline’s two lines together.
+- **Title** introduces a single mechanism or milestone.
+- **Body** runs to 66 characters per line at most. Shorter introductions leave space for the diagram.
+- **Trace** uses monospaced text. Use tabular numbers for measured durations.
 
 ## Layout
 
-Center content at 84% width up to 1216px. The example pairs prose and output in a 1fr / 1.12fr grid with a 7% gap. At 940px and below, use 90% width and stack the example with 40px between parts. At 690px and below, tighten navigation and crop the valley around the river and lookout.
+Center content in a 1260px wrapper with fluid gutters. The wider side of the hero holds the graph. Below it, the configuration panel gives seven columns to TOML and five to its notes, with a 16px gap.
+
+At 1040px the main grids stack. At 760px section padding contracts and durations move under their bars. At 560px the command and copy action stack. Keep horizontal scrolling local to the comparison table and code.
 
 ## Elevation & Depth
 
-The ridges provide depth. Only the main action casts a shadow (`0 4px 9px #16234923`). Use a darker fill and a single fine border around commands and output.
+A one-pixel outline separates each plate from the bench. Finer internal rules divide rows. Keep the strongest depth cue on the install action.
+
+### Shadow Vocabulary
+
+- **Action** uses `0 8px 20px rgba(7, 10, 14, 0.42)` below the primary button.
 
 ## Shapes
 
-The supplied diamond mark sits beside the wordmark. Rounded corners increase from inline code through controls to terminal panels. Keep the illustration flush with the viewport edges.
+Round plate corners by 12px and action controls by 8px. Use pill ends for the repository link and release states. Small circular pins connect configuration lines to their notes.
 
 ## Components
 
-- **Navigation** pairs the dark mark on sky with the light mark in the footer. Text links underline on hover.
-- **Actions** pair a leading terminal icon with Install and a trailing arrow with Docs. Both lighten on hover and have a minimum height of 56px on desktop and 50px on mobile.
-- **Run and platform choices** use radio inputs with a 2px underline on the selected label. Keyboard focus uses a 3px outline with a 4px offset.
-- **Terminal** holds the command in place as output changes. Reveal lines in sequence only when the reader allows motion.
-- **Installer** wraps long commands beside a square copy button. Reserve space below for confirmation or manual copy instructions.
+### Navigation and actions
+
+Keep the diamond mark beside the wordmark. Underline navigation links on hover. The primary action jumps to the installer and brightens on hover. The documentation link uses an outlined plate and a stronger border on hover. Both actions depress by one pixel when pressed.
+
+### Routing plate
+
+Use a dotted field behind the SVG. An animated beam follows the dependency path between two mixed-language tasks or the branches of a parallel diamond. Keep the selected mode underlined and the trace readable with reduced motion.
+
+### Configuration and timings
+
+Match numbered pins in the TOML to their explanations. Align measured values at the right edge of the desktop timing rows. Keep the measurement note attached to the bars.
+
+### Installer
+
+Use a two-segment switch above the selectable command. A sliding inset highlights the remembered operating system. Keep the copy action adjacent and report its result in text. Use a two-pixel saffron focus outline with a three-pixel offset.
 
 ## Do's and Don'ts
 
 ### Do:
 
-- **Do** keep the heading and actions against clear sky.
-- **Do** keep commands selectable as text.
+- **Do** pair each timing with its command and measurement conditions.
+- **Do** preserve a visible focus outline when moving between run modes and operating systems.
 
 ### Don't:
 
-- **Don't** rely on color alone to identify the selected run or platform.
-- **Don't** animate terminal output when reduced motion is requested.
+- **Don't** rely on color alone to distinguish a cache hit from a fresh run.
+- **Don't** let a long command widen the page.
