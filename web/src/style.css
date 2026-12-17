@@ -1,3 +1,14 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-background: var(--bg-bench);
+  --color-foreground: var(--ink);
+  --color-primary: var(--signal);
+  --color-primary-foreground: var(--ink-on-signal);
+  --color-border: var(--rule);
+  --color-ring: var(--signal);
+}
+
 @font-face {
   font-family: "Barlow Semi Condensed";
   font-style: normal;
