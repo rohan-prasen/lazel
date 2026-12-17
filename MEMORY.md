@@ -206,3 +206,21 @@ Work began at `d95e4b8`. The Rust 2024 package used Clap for argument parsing an
 - 2026-12-15 — Normalized the artwork metadata file ending and passed the review of navigation back to the build example.
 - 2026-12-15 — Archived the completed landing page change and synchronized the landing-page specification.
 - 2026-12-15 — Documented the landing page purpose in the synchronized specification.
+- 2026-12-18 — Scrapped the previous Mountain trails design system, surface brief, and review mocks to start a fresh Impeccable landing page redesign.
+- 2026-12-18 — Updated Impeccable globally to the latest release and installed its repository hook manifest.
+- 2026-12-18 — Recorded the Machinist routing plate direction contract and v0.1.6 showcase scope in the Impeccable surface brief.
+- 2026-12-18 — Bundled self-hosted Barlow Semi Condensed, Barlow, and JetBrains Mono WOFF2 fonts and removed the abandoned valley illustration.
+- 2026-12-18 — Removed the unused Hanken Grotesk font package from the web dependencies.
+- 2026-12-18 — Rebuilt the website stylesheet around the Machinist routing plate tokens, self-hosted fonts, responsive specification plates, and accessible interactive states.
+- 2026-12-18 — Expanded the installer component with SHA-256 verification details, PATH guidance, and self-update documentation while preserving the exact documented commands.
+- 2026-12-18 — Rebuilt the Astro landing page with an interactive TOML-and-DAG workbench, annotated configuration ledger, Apple Silicon parallel cache timings, tool comparison matrix, and release roadmap.
+- 2026-12-18 — Aligned trace selectors with attribute-free `<samp>` elements for fixture verification and removed middle-dot punctuation from the installer bar.
+- 2026-12-18 — Resolved mobile first-viewport density and container inset padding across specification plates, updated web documentation, and added regression assertions for the v0.1.6 showcase sections.
+- 2026-12-18 — Tightened the hero specification strip labels so all three capabilities align on a single line across desktop and mobile viewports.
+- 2026-12-18 — Prevented hyphenated CLI flag line breaks, eliminated TOML horizontal clipping in the hero plate, and widened the benchmark command column.
+- 2026-12-18 — Adapted 21st Animated Beam to distinguish the parallel diamond example from the verified two-task traces and clarified the comparison and benchmark scope.
+- 2026-12-18 — Adapted the 21st GooseUI installer switcher with remembered OS selection, exclusive command visibility, and resettable copy feedback.
+- 2026-12-18 — Documented the Machinist routing plate design system and generated Impeccable palette ramps and seven component previews from the Astro styles.
+- 2026-12-18 — Included the font licenses, fixed the concurrency flag and copyable TOML, and added regression checks for both Node and Vite+.
+- 2026-12-18 — Rebalanced all five comparison columns, kept flags intact, and added mobile scroll guidance and routing plate registration marks after visual review.
+- 2026-12-18 — Documented setup for the local pnpm and original npm checkouts and verified platform persistence, clipboard fallback, and the final responsive layouts.

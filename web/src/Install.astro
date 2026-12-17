@@ -1,60 +1,128 @@
 ---
+const repo = 'https://github.com/rohan-prasen/lazel';
 const installers = [
-  { platform: 'macOS & Linux', command: 'curl -LsSf https://raw.githubusercontent.com/rohan-prasen/lazel/main/script/install.sh | bash' },
-  { platform: 'Windows', command: 'powershell -ExecutionPolicy ByPass -c "irm https://raw.githubusercontent.com/rohan-prasen/lazel/main/script/install.ps1 | iex"' },
+  {
+    platform: 'macOS & Linux',
+    command: 'curl -LsSf https://raw.githubusercontent.com/rohan-prasen/lazel/main/script/install.sh | bash',
+  },
+  {
+    platform: 'Windows',
+    command: 'powershell -ExecutionPolicy ByPass -c "irm https://raw.githubusercontent.com/rohan-prasen/lazel/main/script/install.ps1 | iex"',
+  },
 ];
 ---
-<section id="install" class="wrap" aria-labelledby="install-title">
-  <h2 id="install-title">Install Lazel</h2>
-  <p>Choose your platform, then run the command in your terminal.</p>
-  <div class="choices" role="group" aria-label="Operating system">
-    {installers.map(({platform}, i) => (
-      <label><input type="radio" name="os" checked={i === 0} />{platform}</label>
-    ))}
-  </div>
-  {installers.map(({command}) => (
-    <div class="command">
-      <code>{command}</code>
-      <button type="button" aria-label="Copy install command" hidden>
-        <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
-          <rect x="8" y="8" width="13" height="13" rx="2" /><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1" />
-        </svg>
-      </button>
+<section id="install" class="install-section" aria-labelledby="install-title">
+  <div class="wrap">
+    <h2 id="install-title"><span class="index" aria-hidden="true">06</span>Install Lazel</h2>
+    <p style="margin-top:14px">
+      Prebuilt native binaries for x86-64 and ARM64 on macOS, Linux, and Windows. Both installers verify the release archive’s SHA-256 checksum before replacing your executable.
+    </p>
+
+    <div class="install-plate">
+      <div class="install-rail">
+        <div class="choices" role="group" aria-label="Operating system">
+          {installers.map(({ platform }, i) => (
+            <label class="tab-pin">
+              <input type="radio" name="os" value={platform} checked={i === 0} />
+              {platform}
+            </label>
+          ))}
+        </div>
+        <span class="target-note">x86_64 + aarch64, SHA-256 verified</span>
+      </div>
+
+      {installers.map(({ command }) => (
+        <div class="command">
+          <code>{command}</code>
+          <button type="button" class="copy-btn" aria-label="Copy install command" hidden>
+            <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
+              <rect x="8" y="8" width="13" height="13" rx="2" />
+              <path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1" />
+            </svg>
+            <span>Copy</span>
+          </button>
+        </div>
+      ))}
+
+      <div class="copy-status" role="status" aria-live="polite"></div>
+
+      <div class="install-meta-grid">
+        <div class="install-meta-cell">
+          <h3>Verify your binary path</h3>
+          <p>
+            Installs to <code>$HOME/.local/bin</code> on Unix and <code>%USERPROFILE%\.local\bin</code> on Windows. Add that folder to <code>PATH</code> if prompted, then confirm with <code>lazel <span class="flag">--version</span></code>.
+          </p>
+        </div>
+        <div class="install-meta-cell">
+          <h3>Self-update any time</h3>
+          <p>
+            Run <code>lazel update</code> or <code>lazel upgrade</code> from any directory to fetch the latest stable GitHub release, verify its checksum and version, and swap atomically.
+          </p>
+        </div>
+      </div>
     </div>
-  ))}
-  <div role="status"></div>
-  <p>Check the installation with <code>lazel --version</code>.</p>
-  <div class="next-steps">
-    <a class="text-link" href="#example">
-      See the example build <svg class="icon" aria-hidden="true"><use href="#arrow" /></svg>
-    </a>
-    <a class="text-link" href="https://github.com/rohan-prasen/lazel/releases/latest">
-      Download binaries <svg class="icon" aria-hidden="true"><use href="#external" /></svg>
-    </a>
+
+    <div class="inline-links">
+      <a class="action-link" href={repo + '/releases/latest'}>
+        Download v0.1.6 release archives
+        <svg class="icon" aria-hidden="true"><use href="#external" /></svg>
+      </a>
+      <a class="action-link" href={repo + '/tree/main/examples/mixed-language'}>
+        Run the Rust + Python fixture
+        <svg class="icon" aria-hidden="true"><use href="#external" /></svg>
+      </a>
+      <a class="action-link" href="#hero-thesis">
+        Compare cold and cached runs
+        <svg class="icon" aria-hidden="true"><use href="#arrow" /></svg>
+      </a>
+    </div>
   </div>
 </section>
 
 <script>
+  // Adapted from GooseUI Install Command (21st.dev #54039).
+  const platforms = document.querySelectorAll<HTMLInputElement>('#install input[name="os"]');
+  const key = 'lazel.install.platform';
+  try {
+    const saved = localStorage.getItem(key);
+    for (const radio of platforms) {
+      if (radio.value === saved) radio.checked = true;
+    }
+  } catch { /* Storage is optional in private browsing. */ }
+
   const status = document.querySelector<HTMLElement>('#install [role="status"]')!;
   let request = 0;
-  document.querySelector('#install .choices')!.addEventListener('change', () => {
+  document.querySelector('#install .choices')!.addEventListener('change', (event) => {
+    if (!(event.target instanceof HTMLInputElement)) return;
+    try {
+      localStorage.setItem(key, event.target.value);
+    } catch { /* The radio controls also work without storage. */ }
+    for (const label of document.querySelectorAll('#install .copy-btn span')) label.textContent = 'Copy';
     request++;
     status.textContent = '';
   });
-  for (const command of document.querySelectorAll('.command')) {
+  for (const command of document.querySelectorAll('#install .command')) {
     const button = command.querySelector('button')!;
+    const label = button.querySelector('span')!;
     const code = command.querySelector('code')!;
     button.hidden = false;
     button.addEventListener('click', async () => {
       const current = ++request;
+      label.textContent = 'Copy';
       status.textContent = '';
       try {
         await navigator.clipboard.writeText(code.innerText);
-        if (current === request) status.textContent = 'Copied to clipboard';
+        if (current === request) {
+          status.textContent = 'Copied install command to clipboard.';
+          label.textContent = 'Copied';
+          setTimeout(() => {
+            if (current === request) label.textContent = 'Copy';
+          }, 1800);
+        }
       } catch {
         if (current !== request) return;
         window.getSelection()?.selectAllChildren(code);
-        status.textContent = 'Copy the selected command manually.';
+        status.textContent = 'Clipboard blocked — press Cmd/Ctrl+C to copy the selected command.';
       }
     });
   }
