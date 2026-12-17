@@ -227,3 +227,4 @@ Work began at `d95e4b8`. The Rust 2024 package used Clap for argument parsing an
 - 2026-12-18 — Recorded the reviewed routing plate design alongside the landing page after the final Impeccable verdict cleared all four fixes.
 - 2026-12-18 — Installed React, Astro integration, Tailwind, TypeScript and shadcn class utilities in the website package.
 - 2026-12-18 — Configured Astro React islands, Tailwind, TypeScript aliases, and the shadcn UI directory with the shared cn utility.
+- 2026-12-18 — Added both supplied WebGL components and their demos at /demo/, with keyboard replay and the upstream MIT notice.

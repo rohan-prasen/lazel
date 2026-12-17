@@ -1514,3 +1514,9 @@ h1 span {
     width: 100%;
   }
 }
+
+.scroll-reveal p {
+  font: inherit;
+  letter-spacing: inherit;
+  max-width: none;
+}
