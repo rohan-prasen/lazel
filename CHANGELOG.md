@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.7]
+
+- Added `lazel init [PATH] [--lang <LANG>] [--force]` to generate a starter
+  `lazel.toml` from root-level Rust, JavaScript/TypeScript, Python, or Go
+  markers (with JS/Python lockfile runner detection and a `generic` fallback),
+  commented caching hints, overwrite protection, and ancestor-config warnings.
+
 ## [0.1.6]
 
 - Select multiple tasks with `lazel run build lint` and narrow the requested
@@ -70,6 +77,7 @@
   and shell exit status propagation on macOS and Linux.
 - Added CLI integration tests, Rust CI, and a mixed Rust and Python example.
 
+[0.1.7]: https://github.com/rohan-prasen/lazel/releases/tag/v0.1.7
 [0.1.6]: https://github.com/rohan-prasen/lazel/releases/tag/v0.1.6
 [0.1.5]: https://github.com/rohan-prasen/lazel/releases/tag/v0.1.5
 [0.1.4]: https://github.com/rohan-prasen/lazel/releases/tag/v0.1.4

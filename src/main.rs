@@ -4,7 +4,10 @@ mod workspace;
 
 use clap::{Parser, Subcommand};
 use std::num::NonZeroUsize;
+use std::path::PathBuf;
 use std::process;
+
+use crate::commands::init::InitLanguage;
 
 #[derive(Debug, Parser)]
 #[command(
@@ -19,6 +22,18 @@ struct Cli {
 
 #[derive(Debug, Subcommand)]
 enum Commands {
+    /// Initialize a starter lazel.toml for a project
+    Init {
+        /// Target directory to initialize (defaults to the current directory)
+        #[arg(value_name = "PATH")]
+        path: Option<PathBuf>,
+        /// Language template to generate instead of auto-detecting
+        #[arg(long, value_enum, value_name = "LANG")]
+        lang: Option<InitLanguage>,
+        /// Overwrite an existing lazel.toml file
+        #[arg(long)]
+        force: bool,
+    },
     /// Run tasks in the workspace
     Run {
         /// Bare task names or qualified project:task selectors
@@ -43,6 +58,9 @@ fn main() {
     let cli = Cli::parse();
 
     let result = match cli.command {
+        Commands::Init { path, lang, force } => {
+            commands::init::execute(path.as_deref(), lang, force)
+        }
         Commands::Run {
             tasks,
             filter,
