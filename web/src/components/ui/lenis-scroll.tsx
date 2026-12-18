@@ -5,22 +5,9 @@ import { useEffect } from "react";
 
 import { EVENTS } from "@/lib/experience-events";
 
-interface SectionMeta {
-  id: string;
-  index: string;
-  label: string;
-}
+const TRACKED_SECTION_IDS = ["hero-thesis", "config", "scheduler", "compare", "roadmap", "install"];
 
-const TRACKED_SECTIONS: SectionMeta[] = [
-  { id: "hero-thesis", index: "01", label: "Task graph" },
-  { id: "config", index: "02", label: "lazel.toml" },
-  { id: "scheduler", index: "03", label: "Benchmarks" },
-  { id: "compare", index: "04", label: "Compare" },
-  { id: "roadmap", index: "05", label: "Roadmap" },
-  { id: "install", index: "06", label: "Install" },
-];
-
-const SCROLL_OFFSET = -76;
+const SCROLL_OFFSET = -72;
 
 function easeOutExpo(t: number): number {
   return t >= 1 ? 1 : 1 - Math.pow(2, -10 * t);
@@ -45,14 +32,14 @@ export function LenisScroll({ trackSections = true }: LenisScrollProps) {
       root.dataset.scrolled = scrollY > 18 ? "true" : "false";
     };
 
-    const setActiveSection = (section: SectionMeta) => {
-      if (activeSectionId === section.id && root.dataset.activeSection === section.id) return;
-      activeSectionId = section.id;
-      root.dataset.activeSection = section.id;
+    const setActiveSection = (sectionId: string) => {
+      if (activeSectionId === sectionId && root.dataset.activeSection === sectionId) return;
+      activeSectionId = sectionId;
+      root.dataset.activeSection = sectionId;
 
       const navLinks = document.querySelectorAll<HTMLAnchorElement>('.main-nav a[href^="#"]');
       for (const link of navLinks) {
-        const isCurrent = link.getAttribute("href") === `#${section.id}`;
+        const isCurrent = link.getAttribute("href") === `#${sectionId}`;
         if (isCurrent) {
           link.dataset.active = "true";
           link.setAttribute("aria-current", "true");
@@ -61,36 +48,38 @@ export function LenisScroll({ trackSections = true }: LenisScrollProps) {
           link.removeAttribute("aria-current");
         }
       }
-
-      const readout = document.querySelector<HTMLElement>("[data-telemetry-readout]");
-      if (readout) {
-        readout.textContent = `${section.index}/06 · ${section.label}`;
-      }
     };
 
-    const computeActiveSection = () => {
-      if (!trackSections) return;
-      const probeY = window.innerHeight * 0.34;
-      let chosen = TRACKED_SECTIONS[0];
+    // Track active section cleanly via IntersectionObserver (no window scroll listener).
+    let sectionObserver: IntersectionObserver | null = null;
+    if (trackSections && typeof IntersectionObserver !== "undefined") {
+      const visibleMap = new Map<string, number>();
+      sectionObserver = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            const id = entry.target.id;
+            if (entry.isIntersecting) {
+              visibleMap.set(id, entry.intersectionRatio);
+            } else {
+              visibleMap.delete(id);
+            }
+          }
+          if (visibleMap.size === 0) return;
+          for (const id of TRACKED_SECTION_IDS) {
+            if (visibleMap.has(id)) {
+              setActiveSection(id);
+              break;
+            }
+          }
+        },
+        { rootMargin: "-25% 0px -55% 0px", threshold: [0, 0.2, 0.5] },
+      );
 
-      for (const meta of TRACKED_SECTIONS) {
-        const el = document.getElementById(meta.id);
-        if (!el) continue;
-        const rect = el.getBoundingClientRect();
-        if (rect.top <= probeY) {
-          chosen = meta;
-        }
+      for (const id of TRACKED_SECTION_IDS) {
+        const el = document.getElementById(id);
+        if (el) sectionObserver.observe(el);
       }
-
-      // Snap to the last section when near the bottom of the document.
-      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-      if (maxScroll > 0 && window.scrollY >= maxScroll - 48) {
-        const last = TRACKED_SECTIONS[TRACKED_SECTIONS.length - 1];
-        if (document.getElementById(last.id)) chosen = last;
-      }
-
-      setActiveSection(chosen);
-    };
+    }
 
     const startLenis = () => {
       if (reducedMotion.matches || lenis) return;
@@ -104,7 +93,6 @@ export function LenisScroll({ trackSections = true }: LenisScrollProps) {
 
       lenis.on("scroll", (instance) => {
         updateProgressAndHeader(instance.scroll, instance.limit);
-        computeActiveSection();
       });
     };
 
@@ -114,21 +102,23 @@ export function LenisScroll({ trackSections = true }: LenisScrollProps) {
       lenis = null;
     };
 
-    const onNativeScroll = () => {
-      if (lenis) return;
-      const limit = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-      updateProgressAndHeader(window.scrollY, limit);
-      computeActiveSection();
-    };
-
     const scrollToTarget = (selector: string) => {
+      if (selector === "top") {
+        if (lenis && !reducedMotion.matches) {
+          lenis.scrollTo(0, { duration: 1.15, easing: easeOutExpo });
+        } else {
+          window.scrollTo({ top: 0, behavior: reducedMotion.matches ? "auto" : "smooth" });
+        }
+        return;
+      }
+
       const targetEl = document.querySelector<HTMLElement>(selector);
       if (!targetEl) return;
 
       if (lenis && !reducedMotion.matches) {
         lenis.scrollTo(targetEl, {
           offset: SCROLL_OFFSET,
-          duration: 1.1,
+          duration: 1.05,
           easing: easeOutExpo,
         });
       } else {
@@ -191,10 +181,8 @@ export function LenisScroll({ trackSections = true }: LenisScrollProps) {
     startLenis();
     const initialLimit = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
     updateProgressAndHeader(window.scrollY, initialLimit);
-    computeActiveSection();
+    setActiveSection("hero-thesis");
 
-    window.addEventListener("scroll", onNativeScroll, { passive: true });
-    window.addEventListener("resize", onNativeScroll, { passive: true });
     document.addEventListener("click", onAnchorClick);
     window.addEventListener(EVENTS.scrollTo, onCustomScrollTo);
     window.addEventListener(EVENTS.drawerState, onDrawerState);
@@ -202,8 +190,7 @@ export function LenisScroll({ trackSections = true }: LenisScrollProps) {
 
     return () => {
       stopLenis();
-      window.removeEventListener("scroll", onNativeScroll);
-      window.removeEventListener("resize", onNativeScroll);
+      sectionObserver?.disconnect();
       document.removeEventListener("click", onAnchorClick);
       window.removeEventListener(EVENTS.scrollTo, onCustomScrollTo);
       window.removeEventListener(EVENTS.drawerState, onDrawerState);

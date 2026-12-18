@@ -266,19 +266,19 @@ export function ScrollGradientReveal({
   beforeText = "Scroll to",
   beforeText2 = "reveal the glow",
   beforeTextColor = "#1A0F0B",
-  beforeTextColor2 = "rgba(26, 15, 11, 0.45)",
+  beforeTextColor2 = "rgba(26, 15, 11, 0.72)",
   beforePosition = "center",
   afterText = "Something new",
   afterText2 = "is rising",
   afterTextColor = "#F3F5F9",
-  afterTextColor2 = "rgba(243, 245, 249, 0.5)",
+  afterTextColor2 = "rgba(243, 245, 249, 0.78)",
   afterPosition = "center",
   fontSize = 56,
   tabletFontSize = 48,
   phoneFontSize = 34,
   fontWeight = 600,
   fontFamily,
-  letterSpacing = "-0.06em",
+  letterSpacing = "-0.03em",
   lineHeight = 1.05,
   label = "Scroll gradient reveal",
   className = "",
@@ -385,10 +385,10 @@ export function ScrollGradientReveal({
     const moveText = () => {
       const s = settingsRef.current;
       const reveal = revealOf(shown);
-      const out = smooth(0.12, 0.45, reveal);
-      const inn = smooth(0.78, 1.0, reveal);
-      place(beforeRef.current, s.beforeBase, 1 - out, -out * 24, out * 6);
-      place(afterRef.current, s.afterBase, inn, (1 - inn) * 24, (1 - inn) * 6);
+      const out = smooth(0.14, 0.42, reveal);
+      const inn = smooth(0.52, 0.8, reveal);
+      place(beforeRef.current, s.beforeBase, 1 - out, -out * 22, out * 2.5);
+      place(afterRef.current, s.afterBase, inn, (1 - inn) * 22, (1 - inn) * 2.5);
     };
 
     // How far through the section the page has scrolled.
@@ -485,7 +485,7 @@ export function ScrollGradientReveal({
         {/* 100lvh = full screen height even when a phone's address bar hides */}
         <div
           ref={stageRef}
-          className="sticky top-0 h-screen w-full overflow-hidden [height:100lvh]"
+          className="sticky top-0 h-screen w-full overflow-hidden p-4 [height:100lvh]"
           style={{ background: beforeColor }}
         >
           <canvas

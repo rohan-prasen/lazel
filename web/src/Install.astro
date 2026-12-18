@@ -1,5 +1,6 @@
 ---
-import { GlassIconReveal } from '@/components/ui/liquid-glass-logo-reveal';
+import { ThemeGlassIconReveal } from '@/components/theme-glass-icon-reveal';
+import { HoneyEmberBackground } from '@/components/ui/honey-ember-background';
 const repo = 'https://github.com/rohan-prasen/lazel';
 const installers = [
   {
@@ -16,78 +17,78 @@ const installers = [
   <div class="wrap">
     <div class="install-intro">
       <div>
-        <h2 id="install-title"><span class="index" aria-hidden="true">06</span>Install Lazel</h2>
+        <h2 id="install-title">Install Lazel</h2>
         <p>Prebuilt binaries for x86-64 and ARM64 on macOS, Linux, and Windows. Both installers verify the archive’s SHA-256 checksum before replacing your executable.</p>
+        <div class="install-cta-row">
+          <a href="/docs/guides/getting-started/" class="btn-primary">
+            Read the docs
+            <svg class="icon" aria-hidden="true"><use href="#arrow" /></svg>
+          </a>
+          <a href={repo + '/releases/latest'} class="btn-secondary">
+            Release archives
+            <svg class="icon" aria-hidden="true"><use href="#external" /></svg>
+          </a>
+        </div>
       </div>
-      <GlassIconReveal
+      <ThemeGlassIconReveal
         client:visible
-        logo="/dark.png"
         label="Lazel logo"
         className="install-mark"
-        look="dark"
-        background="#1c2127"
-        plateColor="#161a20"
-        logoColor="#f2a900"
         tileSize={132}
-        loop={false}
       />
     </div>
 
-    <div class="install-plate" data-reveal="">
-      <div class="install-rail">
-        <div class="choices" role="group" aria-label="Operating system">
-          {installers.map(({ platform }, i) => (
-            <label class="tab-pin">
-              <input type="radio" name="os" value={platform} checked={i === 0} />
-              {platform}
-            </label>
-          ))}
+    <HoneyEmberBackground className="install-ember-frame">
+      <div class="install-plate">
+        <div class="install-rail">
+          <div class="choices" role="group" aria-label="Operating system">
+            {installers.map(({ platform }, i) => (
+              <label class="tab-pin">
+                <input type="radio" name="os" value={platform} checked={i === 0} />
+                {platform}
+              </label>
+            ))}
+          </div>
+          <span class="target-note">x86_64 + aarch64, SHA-256 verified</span>
         </div>
-        <span class="target-note">x86_64 + aarch64, SHA-256 verified</span>
+
+        {installers.map(({ command }) => (
+          <div class="command">
+            <code>{command}</code>
+            <button type="button" class="copy-btn" aria-label="Copy install command" hidden>
+              <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
+                <rect x="8" y="8" width="13" height="13" rx="2" />
+                <path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1" />
+              </svg>
+              <span>Copy</span>
+            </button>
+          </div>
+        ))}
+
+        <div class="install-meta-grid">
+          <div class="install-meta-cell">
+            <h3>Verify your binary path</h3>
+            <p>
+              Installs to <code>$HOME/.local/bin</code> on Unix and <code>%USERPROFILE%\.local\bin</code> on Windows. Add that folder to <code>PATH</code> if prompted, then confirm with <code>lazel <span class="flag">--version</span></code>.
+            </p>
+          </div>
+          <div class="install-meta-cell">
+            <h3>Self-update any time</h3>
+            <p>
+              Run <code>lazel update</code> or <code>lazel upgrade</code> from any directory to fetch the latest stable GitHub release, verify its checksum and version, and swap atomically.
+            </p>
+          </div>
+        </div>
       </div>
-
-      {installers.map(({ command }) => (
-        <div class="command">
-          <code>{command}</code>
-          <button type="button" class="copy-btn" aria-label="Copy install command" hidden>
-            <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
-              <rect x="8" y="8" width="13" height="13" rx="2" />
-              <path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1" />
-            </svg>
-            <span>Copy</span>
-          </button>
-        </div>
-      ))}
-
-      <div class="copy-status" role="status" aria-live="polite"></div>
-
-      <div class="install-meta-grid">
-        <div class="install-meta-cell">
-          <h3>Verify your binary path</h3>
-          <p>
-            Installs to <code>$HOME/.local/bin</code> on Unix and <code>%USERPROFILE%\.local\bin</code> on Windows. Add that folder to <code>PATH</code> if prompted, then confirm with <code>lazel <span class="flag">--version</span></code>.
-          </p>
-        </div>
-        <div class="install-meta-cell">
-          <h3>Self-update any time</h3>
-          <p>
-            Run <code>lazel update</code> or <code>lazel upgrade</code> from any directory to fetch the latest stable GitHub release, verify its checksum and version, and swap atomically.
-          </p>
-        </div>
-      </div>
-    </div>
+    </HoneyEmberBackground>
 
     <div class="inline-links">
-      <a class="action-link" href={repo + '/releases/latest'}>
-        Download v0.1.6 release archives
-        <svg class="icon" aria-hidden="true"><use href="#external" /></svg>
-      </a>
       <a class="action-link" href={repo + '/tree/main/examples/mixed-language'}>
         Run the Rust + Python fixture
         <svg class="icon" aria-hidden="true"><use href="#external" /></svg>
       </a>
       <a class="action-link" href="#hero-thesis">
-        Compare cold and cached runs
+        Back to task graph
         <svg class="icon" aria-hidden="true"><use href="#arrow" /></svg>
       </a>
     </div>
@@ -107,10 +108,8 @@ const installers = [
     }
   } catch { /* Storage is optional in private browsing. */ }
 
-  const status = document.querySelector<HTMLElement>('#install [role="status"]')!;
   let request = 0;
 
-  // Stay in sync when the Workbench Vaul drawer changes the target OS.
   window.addEventListener(EVENTS.osChange, (event) => {
     const detail = (event as CustomEvent<OsChangeDetail>).detail;
     if (!detail || detail.source === 'page') return;
@@ -119,7 +118,6 @@ const installers = [
     }
     for (const label of document.querySelectorAll('#install .copy-btn span')) label.textContent = 'Copy';
     request++;
-    status.textContent = '';
   });
 
   document.querySelector('#install .choices')!.addEventListener('change', (event) => {
@@ -130,14 +128,7 @@ const installers = [
     } catch { /* The radio controls also work without storage. */ }
     for (const label of document.querySelectorAll('#install .copy-btn span')) label.textContent = 'Copy';
     request++;
-    status.textContent = '';
     emitOsChange({ platform: selected, source: 'page' });
-    emitLazelToast({
-      kind: 'info',
-      id: 'platform-switch',
-      title: `Installer set to ${selected}`,
-      description: selected === 'Windows' ? 'PowerShell · cmd.exe' : 'Bash · /bin/sh',
-    });
   });
 
   for (const command of document.querySelectorAll('#install .command')) {
@@ -148,11 +139,9 @@ const installers = [
     button.addEventListener('click', async () => {
       const current = ++request;
       label.textContent = 'Copy';
-      status.textContent = '';
       try {
         await navigator.clipboard.writeText(code.innerText);
         if (current === request) {
-          status.textContent = 'Copied install command to clipboard.';
           label.textContent = 'Copied';
           emitLazelToast({
             kind: 'success',
@@ -167,12 +156,11 @@ const installers = [
       } catch {
         if (current !== request) return;
         window.getSelection()?.selectAllChildren(code);
-        status.textContent = 'Clipboard blocked — press Cmd/Ctrl+C to copy the selected command.';
         emitLazelToast({
           kind: 'warning',
           id: 'install-copy',
           title: 'Clipboard access blocked',
-          description: 'Command selected — press Cmd/Ctrl+C to copy.',
+          description: 'Command selected. Press Cmd/Ctrl+C to copy.',
         });
       }
     });

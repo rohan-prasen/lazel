@@ -53,7 +53,7 @@ test("the demo matches cold and warm output from the mixed-language verifier", (
   assert.deepEqual(traces, expected);
 });
 
-test("the comprehensive landing page documents v0.1.6 caching, parallelism, self-update, and roadmap", () => {
+test("the comprehensive landing page documents caching, parallelism, self-update, releases, and roadmap", () => {
   for (const snippet of [
     "lazel.toml",
     "--concurrency 2",
@@ -97,12 +97,31 @@ test("mobile navigation exposes the same destinations as desktop", () => {
   assert.match(html, /popovertarget="mobile-nav"/);
 });
 
-test("interactive experience integrates Vaul wrapper, Workbench triggers, TOML copy, and scroll telemetry", () => {
+test("interactive experience integrates Vaul wrapper, Workbench triggers, TOML copy, Starlight docs, and unified sitemap", () => {
   const demo = readFileSync(new URL("../dist/demo/index.html", import.meta.url), "utf8");
+  const sitemapIndex = readFileSync(new URL("../dist/sitemap-index.xml", import.meta.url), "utf8");
+  const sitemapUrls = readFileSync(new URL("../dist/sitemap-0.xml", import.meta.url), "utf8");
+  const docsHome = readFileSync(new URL("../dist/docs/index.html", import.meta.url), "utf8");
+  const docsGuide = readFileSync(
+    new URL("../dist/docs/guides/getting-started/index.html", import.meta.url),
+    "utf8",
+  );
   assert.match(html, /data-vaul-drawer-wrapper/);
   assert.match(html, /data-open-workbench/);
-  assert.match(html, /data-telemetry-readout/);
+  assert.match(html, /data-hero-copy-install/);
   assert.match(html, /data-copy-toml/);
+  assert.match(html, /href="\/docs"/);
   assert.match(html, /lazel-experience/i);
   assert.match(demo, /lenis-scroll/i);
+  assert.match(sitemapIndex, /https:\/\/lazel\.rohanprasenkedari\.dev\/sitemap-0\.xml/);
+  assert.match(sitemapUrls, /https:\/\/lazel\.rohanprasenkedari\.dev\//);
+  assert.match(sitemapUrls, /https:\/\/lazel\.rohanprasenkedari\.dev\/docs\//);
+  assert.match(
+    sitemapUrls,
+    /https:\/\/lazel\.rohanprasenkedari\.dev\/docs\/guides\/getting-started\//,
+  );
+  assert.doesNotMatch(sitemapUrls, /\/demo/);
+  assert.match(docsHome, /Lazel Documentation/);
+  assert.match(docsGuide, /Getting Started/);
+  assert.doesNotMatch(html, /[—–]/, "expected zero em-dashes or en-dashes on the landing page");
 });

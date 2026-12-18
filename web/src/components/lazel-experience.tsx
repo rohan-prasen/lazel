@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowCounterClockwise, Copy, X } from "@phosphor-icons/react";
 import * as React from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -14,6 +15,7 @@ import {
 } from "@/components/ui/drawer";
 import { LenisScroll } from "@/components/ui/lenis-scroll";
 import { Toaster } from "@/components/ui/sonner";
+import { fetchReleasesClient } from "@/lib/releases";
 import {
   EVENTS,
   type InstallPlatform,
@@ -26,9 +28,14 @@ import {
   emitOsChange,
   emitScrollTo,
 } from "@/lib/experience-events";
+import {
+  THEME_STORAGE_KEY,
+  type ThemePreference,
+  applyThemePreference,
+  readThemePreference,
+} from "@/lib/theme";
 
 const PLATFORM_STORAGE_KEY = "lazel.install.platform";
-const REPO_URL = "https://github.com/rohan-prasen/lazel";
 
 const INSTALLERS: Record<
   InstallPlatform,
@@ -36,14 +43,14 @@ const INSTALLERS: Record<
 > = {
   "macOS & Linux": {
     command: "curl -LsSf https://lazel.rohanprasenkedari.dev/install.sh | bash",
-    shell: "Bash · /bin/sh",
+    shell: "Bash / sh",
     path: "$HOME/.local/bin/lazel",
     note: "Verifies SHA-256 checksum before replacing binary",
   },
   Windows: {
     command:
       'powershell -ExecutionPolicy ByPass -c "irm https://lazel.rohanprasenkedari.dev/install.ps1 | iex"',
-    shell: "PowerShell · cmd.exe",
+    shell: "PowerShell / cmd.exe",
     path: "%USERPROFILE%\\.local\\bin\\lazel.exe",
     note: "Native x86-64 & ARM64 ZIP with SHA-256 verification",
   },
@@ -70,8 +77,8 @@ const SCENARIOS: ScenarioSpec[] = [
     id: "parallel",
     label: "Parallel",
     command: "lazel run sink:build --concurrency 2",
-    summary: "Four-task diamond · API and web run concurrently after core",
-    metric: "206.0 ms cold · 2 worker slots",
+    summary: "Four-task diamond, API and web run concurrently after core",
+    metric: "206.0 ms cold, 2 slots",
     lines: [
       { prefix: "[core:build]", body: "compiled shared library", tone: "default", delayMs: 110 },
       { prefix: "[api:build]", body: "built API (slot 1)", tone: "default", delayMs: 260 },
@@ -83,8 +90,8 @@ const SCENARIOS: ScenarioSpec[] = [
     id: "cold",
     label: "First run",
     command: "lazel run app:build",
-    summary: "Rust generator runs before Python app · hashes inputs to .lazel/cache/",
-    metric: "2 tasks · 0/2 cache hits",
+    summary: "Rust generator runs before Python app, hashes inputs to .lazel/cache/",
+    metric: "2 tasks, 0/2 cache hits",
     lines: [
       { prefix: "lazel:", body: "cache miss generator:build", tone: "default", delayMs: 90 },
       { prefix: "lazel:", body: "running generator:build", tone: "default", delayMs: 240 },
@@ -96,8 +103,8 @@ const SCENARIOS: ScenarioSpec[] = [
     id: "warm",
     label: "Cached run",
     command: "lazel run app:build",
-    summary: "Verified SHA-256 inputs & upstream keys · outputs restored locally",
-    metric: "2/2 cache hits · 7.4 ms typical",
+    summary: "Verified SHA-256 inputs and upstream keys, outputs restored locally",
+    metric: "2/2 cache hits, 7.4 ms typical",
     lines: [
       { prefix: "lazel:", body: "cache hit generator:build", tone: "cache", delayMs: 90 },
       { prefix: "lazel:", body: "cache hit app:build", tone: "cache", delayMs: 190 },
@@ -108,7 +115,7 @@ const SCENARIOS: ScenarioSpec[] = [
     label: "Filtered",
     command: 'lazel run build lint --filter "app-*"',
     summary: "Select bare tasks by project glob while running cross-project prerequisites",
-    metric: "Preflight validated · exit 0",
+    metric: "Preflight validated, exit 0",
     lines: [
       {
         prefix: "lazel:",
@@ -162,13 +169,12 @@ const CLI_REFERENCE = [
 ];
 
 const NAV_DESTINATIONS = [
-  { index: "01", title: "Task graph", href: "#hero-thesis", external: false },
-  { index: "02", title: "Config", href: "#config", external: false },
-  { index: "03", title: "Benchmarks", href: "#scheduler", external: false },
-  { index: "04", title: "Compare", href: "#compare", external: false },
-  { index: "05", title: "Roadmap", href: "#roadmap", external: false },
-  { index: "06", title: "Install", href: "#install", external: false },
-  { index: "↗", title: "Docs", href: `${REPO_URL}#configure-a-workspace`, external: true },
+  { title: "Docs", href: "/docs", external: true },
+  { title: "Config", href: "#config", external: false },
+  { title: "Benchmarks", href: "#scheduler", external: false },
+  { title: "Compare", href: "#compare", external: false },
+  { title: "Roadmap", href: "#roadmap", external: false },
+  { title: "Install", href: "#install", external: false },
 ];
 
 async function copyText(text: string): Promise<boolean> {
@@ -211,30 +217,14 @@ function readStoredPlatform(): InstallPlatform {
   return "macOS & Linux";
 }
 
-function CopyIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="icon" aria-hidden="true">
-      <rect x="8" y="8" width="13" height="13" rx="2" />
-      <path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1" />
-    </svg>
-  );
-}
-
-function ReplayIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="icon" aria-hidden="true">
-      <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
-      <path d="M3 3v5h5" />
-    </svg>
-  );
-}
-
-function CloseIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="icon" aria-hidden="true">
-      <path d="M6 6l12 12M18 6 6 18" />
-    </svg>
-  );
+function syncHeroInstallDom(next: InstallPlatform) {
+  const cmdEl = document.querySelector<HTMLElement>("[data-hero-cmd-text]");
+  if (cmdEl) cmdEl.textContent = INSTALLERS[next].command;
+  for (const btn of document.querySelectorAll<HTMLButtonElement>("[data-hero-os]")) {
+    const active = btn.dataset.heroOs === next;
+    btn.classList.toggle("is-active", active);
+    btn.setAttribute("aria-pressed", String(active));
+  }
 }
 
 export function LazelExperience() {
@@ -248,6 +238,7 @@ export function LazelExperience() {
   const [activeSection, setActiveSection] = useState<string>("hero-thesis");
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
+  const platformRef = useRef<InstallPlatform>("macOS & Linux");
   const timersRef = useRef<number[]>([]);
   const copiedTimerRef = useRef<number | null>(null);
 
@@ -273,7 +264,7 @@ export function LazelExperience() {
           showToast({
             kind: spec.id === "warm" ? "success" : "info",
             id: "trace-complete",
-            title: `Trace complete · ${spec.label}`,
+            title: `Trace complete (${spec.label})`,
             description: spec.metric,
           });
         }
@@ -292,7 +283,7 @@ export function LazelExperience() {
               showToast({
                 kind: spec.id === "warm" ? "success" : "info",
                 id: "trace-complete",
-                title: `Trace finished · exit 0`,
+                title: "Trace finished (exit 0)",
                 description: `${spec.command} (${spec.metric})`,
               });
             }
@@ -326,32 +317,28 @@ export function LazelExperience() {
     }
   }, []);
 
-  const handlePlatformChange = useCallback((next: InstallPlatform) => {
+  const handlePlatformChange = useCallback((next: InstallPlatform, source: "page" | "drawer") => {
+    platformRef.current = next;
     setPlatform(next);
+    syncHeroInstallDom(next);
     try {
       localStorage.setItem(PLATFORM_STORAGE_KEY, next);
     } catch {
       /* Optional in private browsing */
     }
-    emitOsChange({ platform: next, source: "drawer" });
-    showToast({
-      kind: "info",
-      id: "platform-switch",
-      title: `Installer set to ${next}`,
-      description: INSTALLERS[next].shell,
-    });
+    emitOsChange({ platform: next, source });
   }, []);
 
-  // Sync Lenis pause/resume whenever either Vaul drawer opens or closes.
   useEffect(() => {
     emitDrawerState(workbenchOpen || mobileNavOpen);
   }, [workbenchOpen, mobileNavOpen]);
 
-  // Read stored OS platform on mount & wire custom event listeners + keyboard shortcut.
   useEffect(() => {
-    setPlatform(readStoredPlatform());
+    const stored = readStoredPlatform();
+    platformRef.current = stored;
+    setPlatform(stored);
+    syncHeroInstallDom(stored);
 
-    // Update Cmd/Ctrl hint on masthead shortcut chip.
     const isApple = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent);
     for (const kbd of document.querySelectorAll<HTMLElement>("[data-mod-key]")) {
       kbd.textContent = isApple ? "⌘K" : "Ctrl K";
@@ -383,8 +370,10 @@ export function LazelExperience() {
 
     const onOsChange = (event: Event) => {
       const detail = (event as CustomEvent<OsChangeDetail>).detail;
-      if (!detail || detail.source === "drawer") return;
+      if (!detail) return;
+      platformRef.current = detail.platform;
       setPlatform(detail.platform);
+      syncHeroInstallDom(detail.platform);
     };
 
     const onKeyDown = (event: KeyboardEvent) => {
@@ -417,11 +406,62 @@ export function LazelExperience() {
     };
   }, [clearTraceTimers, runTrace]);
 
-  // Progressive DOM enhancements for static Astro sections (always functional without JS).
   useEffect(() => {
     const cleanups: Array<() => void> = [];
 
-    // 1. Mobile menu button -> Vaul drawer (native popover stays intact when JS is disabled).
+    // -1. Starlight-synced Auto / Light / Dark theme selector
+    const themeSelect = document.querySelector<HTMLSelectElement>("[data-theme-select]");
+    const syncThemeSelect = () => {
+      const pref = readThemePreference();
+      if (themeSelect) themeSelect.value = pref;
+      applyThemePreference(pref, false);
+    };
+    syncThemeSelect();
+
+    if (themeSelect) {
+      const onThemeChange = () => {
+        const next = themeSelect.value as ThemePreference;
+        applyThemePreference(next, true);
+      };
+      themeSelect.addEventListener("change", onThemeChange);
+      cleanups.push(() => themeSelect.removeEventListener("change", onThemeChange));
+    }
+
+    const schemeMq = window.matchMedia("(prefers-color-scheme: light)");
+    const onSchemeChange = () => {
+      if (readThemePreference() === "auto") {
+        applyThemePreference("auto", true);
+      }
+    };
+    schemeMq.addEventListener("change", onSchemeChange);
+    cleanups.push(() => schemeMq.removeEventListener("change", onSchemeChange));
+
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === THEME_STORAGE_KEY) syncThemeSelect();
+    };
+    window.addEventListener("storage", onStorage);
+    cleanups.push(() => window.removeEventListener("storage", onStorage));
+
+    // 0. Hero quick OS selector + copyable install pill
+    for (const btn of document.querySelectorAll<HTMLButtonElement>("[data-hero-os]")) {
+      const targetOs = btn.dataset.heroOs as InstallPlatform | undefined;
+      if (!targetOs) continue;
+      const onOsClick = () => handlePlatformChange(targetOs, "drawer");
+      btn.addEventListener("click", onOsClick);
+      cleanups.push(() => btn.removeEventListener("click", onOsClick));
+    }
+
+    const heroInstallCopy = document.querySelector<HTMLButtonElement>("[data-hero-copy-install]");
+    if (heroInstallCopy) {
+      const onHeroInstallCopy = () => {
+        const activeOs = platformRef.current;
+        void handleCopy(INSTALLERS[activeOs].command, `${activeOs} installer`, "hero-install");
+      };
+      heroInstallCopy.addEventListener("click", onHeroInstallCopy);
+      cleanups.push(() => heroInstallCopy.removeEventListener("click", onHeroInstallCopy));
+    }
+
+    // 1. Mobile menu button -> Vaul bottom sheet
     const menuBtn = document.querySelector<HTMLButtonElement>(".menu-toggle");
     if (menuBtn) {
       const onMenuClick = (event: MouseEvent) => {
@@ -434,13 +474,12 @@ export function LazelExperience() {
       cleanups.push(() => menuBtn.removeEventListener("click", onMenuClick));
     }
 
-    // 2. [data-open-workbench] triggers on the page.
+    // 2. [data-open-workbench] triggers
     for (const trigger of document.querySelectorAll<HTMLElement>("[data-open-workbench]")) {
       const onTriggerClick = () => {
         const tab = (trigger.dataset.workbenchTab as WorkbenchTab | undefined) ?? "trace";
         const preset = trigger.dataset.workbenchScenario as TraceScenario | undefined;
 
-        // If hero plate is showing a mode, inherit it when no explicit preset is provided.
         let resolvedScenario: TraceScenario = preset ?? "parallel";
         if (!preset) {
           if (document.querySelector<HTMLInputElement>("#run-cold")?.checked) {
@@ -462,7 +501,7 @@ export function LazelExperience() {
       cleanups.push(() => trigger.removeEventListener("click", onTriggerClick));
     }
 
-    // 3. Hero routing plate: replay SVG pulse beams & trace lines on every radio switch.
+    // 3. Replay Hero SVG pulses & trace lines on mode change
     const heroRadios = document.querySelectorAll<HTMLInputElement>(
       '.routing-plate input[name="hero-run"]',
     );
@@ -473,7 +512,7 @@ export function LazelExperience() {
       if (dagCompartment) {
         for (const pulse of dagCompartment.querySelectorAll<SVGElement>(".pulse")) {
           pulse.style.animation = "none";
-          void pulse.getBoundingClientRect();
+          pulse.getBoundingClientRect();
           pulse.style.animation = "";
         }
       }
@@ -492,7 +531,7 @@ export function LazelExperience() {
       cleanups.push(() => radio.removeEventListener("change", replayHeroAnimations));
     }
 
-    // 4. Copy active command in Hero trace well.
+    // 4. Copy active command in Hero trace well
     const heroCopyBtn = document.querySelector<HTMLButtonElement>("[data-copy-hero-cmd]");
     if (heroCopyBtn) {
       const onHeroCopy = () => {
@@ -505,7 +544,7 @@ export function LazelExperience() {
       cleanups.push(() => heroCopyBtn.removeEventListener("click", onHeroCopy));
     }
 
-    // 5. Section 02: Copy clean lazel.toml + bidirectional pin cross-highlighting.
+    // 5. Copy clean lazel.toml + bidirectional pin cross-highlighting
     const tomlCopyBtn = document.querySelector<HTMLButtonElement>("[data-copy-toml]");
     const tomlPre = document.querySelector<HTMLElement>(".annotated-toml code");
     if (tomlCopyBtn && tomlPre) {
@@ -578,7 +617,79 @@ export function LazelExperience() {
       }
     }
 
-    // 6. Section 03: Clickable timing rows to copy benchmark commands + bar ignition observer.
+    // 6. Cursor-tracking radiant blur on comparison cards
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!reducedMotion) {
+      const compareCards = document.querySelectorAll<HTMLElement>(
+        ".compare-showcase, .compare-highlighted",
+      );
+      for (const card of compareCards) {
+        const onPointerMove = (event: PointerEvent) => {
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty("--glow-x", `${(event.clientX - rect.left).toFixed(1)}px`);
+          card.style.setProperty("--glow-y", `${(event.clientY - rect.top).toFixed(1)}px`);
+          card.dataset.cursorActive = "true";
+        };
+        const onPointerLeave = () => {
+          delete card.dataset.cursorActive;
+          card.style.removeProperty("--glow-x");
+          card.style.removeProperty("--glow-y");
+        };
+        card.addEventListener("pointermove", onPointerMove, { passive: true });
+        card.addEventListener("pointerleave", onPointerLeave);
+        cleanups.push(() => {
+          card.removeEventListener("pointermove", onPointerMove);
+          card.removeEventListener("pointerleave", onPointerLeave);
+        });
+      }
+    }
+
+    // 6b. Live-sync shipped GitHub releases without requiring a static redeploy
+    let releasesCancelled = false;
+    void fetchReleasesClient().then((snapshot) => {
+      if (releasesCancelled || !snapshot) return;
+
+      for (const badge of document.querySelectorAll<HTMLElement>("[data-latest-release-badge]")) {
+        badge.textContent = `${snapshot.latestTag} shipped`;
+      }
+      for (const range of document.querySelectorAll<HTMLElement>("[data-release-range]")) {
+        range.textContent = snapshot.rangeLabel;
+      }
+
+      const list = document.querySelector<HTMLUListElement>("[data-shipped-releases-list]");
+      if (list && snapshot.releases.length > 0) {
+        const items = snapshot.releases.map((release) => {
+          const li = document.createElement("li");
+          const top = document.createElement("div");
+          top.className = "milestone-top";
+
+          const h3 = document.createElement("h3");
+          h3.textContent = release.title;
+
+          const tagSpan = document.createElement("span");
+          tagSpan.className = "milestone-tag";
+
+          const link = document.createElement("a");
+          link.href = release.url;
+          link.textContent = release.tag;
+
+          tagSpan.appendChild(link);
+          top.append(h3, tagSpan);
+
+          const p = document.createElement("p");
+          p.textContent = release.summary;
+
+          li.append(top, p);
+          return li;
+        });
+        list.replaceChildren(...items);
+      }
+    });
+    cleanups.push(() => {
+      releasesCancelled = true;
+    });
+
+    // 7. Clickable timing rows & bar ignition
     for (const row of document.querySelectorAll<HTMLElement>(".timing-row[data-copy-cmd]")) {
       const cmd = row.dataset.copyCmd!;
       const label = row.dataset.copyLabel || "benchmark command";
@@ -599,7 +710,6 @@ export function LazelExperience() {
       });
     }
 
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const timingPlate = document.querySelector<HTMLElement>(".timing-plate");
     if (timingPlate) {
       if (reducedMotion || typeof IntersectionObserver === "undefined") {
@@ -620,37 +730,10 @@ export function LazelExperience() {
       }
     }
 
-    // 7. Gentle progressive entrance for marked plates (strictly opted-in when JS + motion active).
-    if (!reducedMotion && typeof IntersectionObserver !== "undefined") {
-      const revealEls = [...document.querySelectorAll<HTMLElement>("[data-reveal]")];
-      const revealObserver = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            if (entry.isIntersecting) {
-              (entry.target as HTMLElement).dataset.revealed = "true";
-              revealObserver.unobserve(entry.target);
-            }
-          }
-        },
-        { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
-      );
-
-      for (const el of revealEls) {
-        const rect = el.getBoundingClientRect();
-        if (rect.top < window.innerHeight * 0.92) {
-          el.dataset.revealed = "true";
-        } else {
-          el.dataset.revealInit = "true";
-          revealObserver.observe(el);
-        }
-      }
-      cleanups.push(() => revealObserver.disconnect());
-    }
-
     return () => {
       for (const fn of cleanups) fn();
     };
-  }, [handleCopy, runTrace]);
+  }, [handleCopy, handlePlatformChange, runTrace]);
 
   return (
     <>
@@ -664,19 +747,15 @@ export function LazelExperience() {
             <DrawerHeader className="wb-header">
               <div className="wb-title-row">
                 <div className="wb-title-block">
-                  <span className="wb-badge">
-                    <span className="rivet" aria-hidden="true" />
-                    v0.1.6 · Interactive Console
-                  </span>
                   <DrawerTitle>Lazel Workbench</DrawerTitle>
                   <DrawerDescription>
-                    Inspect live task traces, copy verified installers, or grab CLI flags without
+                    Replay real task traces, copy verified installers, or grab CLI flags without
                     losing your scroll position.
                   </DrawerDescription>
                 </div>
                 <DrawerClose asChild>
                   <button type="button" className="wb-close" aria-label="Close workbench">
-                    <CloseIcon />
+                    <X size={16} weight="regular" />
                   </button>
                 </DrawerClose>
               </div>
@@ -734,7 +813,7 @@ export function LazelExperience() {
                           className="wb-mini-btn"
                           onClick={() => runTrace(scenario, true)}
                         >
-                          <ReplayIcon />
+                          <ArrowCounterClockwise size={14} weight="regular" />
                           <span>{isRunning ? "Running" : "Replay"}</span>
                         </button>
                         <button
@@ -744,7 +823,7 @@ export function LazelExperience() {
                             handleCopy(scenario.command, "command", `wb-${scenario.id}`)
                           }
                         >
-                          <CopyIcon />
+                          <Copy size={14} weight="regular" />
                           <span>{copiedKey === `wb-${scenario.id}` ? "Copied" : "Copy"}</span>
                         </button>
                       </div>
@@ -786,7 +865,7 @@ export function LazelExperience() {
                         key={os}
                         type="button"
                         className={`wb-os-btn ${platform === os ? "is-active" : ""}`}
-                        onClick={() => handlePlatformChange(os)}
+                        onClick={() => handlePlatformChange(os, "drawer")}
                       >
                         {os}
                       </button>
@@ -811,7 +890,7 @@ export function LazelExperience() {
                           )
                         }
                       >
-                        <CopyIcon />
+                        <Copy size={15} weight="regular" />
                         <span>{copiedKey === `wb-install-${platform}` ? "Copied" : "Copy"}</span>
                       </button>
                     </div>
@@ -877,11 +956,13 @@ export function LazelExperience() {
               <div className="wb-title-row">
                 <div>
                   <DrawerTitle>Navigate Lazel</DrawerTitle>
-                  <DrawerDescription>Jump smoothly to any specification plate.</DrawerDescription>
+                  <DrawerDescription>
+                    Jump smoothly to any section or documentation.
+                  </DrawerDescription>
                 </div>
                 <DrawerClose asChild>
                   <button type="button" className="wb-close" aria-label="Close navigation">
-                    <CloseIcon />
+                    <X size={16} weight="regular" />
                   </button>
                 </DrawerClose>
               </div>
@@ -898,8 +979,7 @@ export function LazelExperience() {
                       className="mnav-item"
                       onClick={() => setMobileNavOpen(false)}
                     >
-                      <span className="mnav-index">{item.index}</span>
-                      <span className="mnav-label">{item.title}</span>
+                      <span>{item.title}</span>
                     </a>
                   );
                 }
@@ -914,9 +994,7 @@ export function LazelExperience() {
                       window.setTimeout(() => emitScrollTo(item.href), 140);
                     }}
                   >
-                    <span className="mnav-index">{item.index}</span>
-                    <span className="mnav-label">{item.title}</span>
-                    {isActive && <span className="mnav-dot" aria-hidden="true" />}
+                    <span>{item.title}</span>
                   </a>
                 );
               })}

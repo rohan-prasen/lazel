@@ -1,5 +1,7 @@
 import { copyFileSync, readFileSync } from "node:fs";
 import react from "@astrojs/react";
+import sitemap from "@astrojs/sitemap";
+import starlight from "@astrojs/starlight";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
 
@@ -30,6 +32,39 @@ function installerScripts() {
 }
 
 export default defineConfig({
-  integrations: [react(), installerScripts()],
+  site: "https://lazel.rohanprasenkedari.dev",
+  integrations: [
+    starlight({
+      title: "lazel",
+      logo: {
+        light: "./src/assets/logo-light.png",
+        dark: "./src/assets/logo-dark.png",
+      },
+      description:
+        "Documentation for Lazel, the language-agnostic monorepo task runner with local caching and bounded parallelism.",
+      customCss: ["./src/styles/docs.css"],
+      social: [
+        {
+          icon: "github",
+          label: "GitHub",
+          href: "https://github.com/rohan-prasen/lazel",
+        },
+      ],
+      sidebar: [
+        {
+          label: "Start Here",
+          items: [
+            { label: "Overview", slug: "docs" },
+            { label: "Getting Started", slug: "docs/guides/getting-started" },
+          ],
+        },
+      ],
+    }),
+    react(),
+    sitemap({
+      filter: (page) => !page.includes("/demo"),
+    }),
+    installerScripts(),
+  ],
   vite: { plugins: [tailwindcss()] },
 });

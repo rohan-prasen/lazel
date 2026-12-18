@@ -1,20 +1,57 @@
 ---
 import '../style.css';
 import LazelExperience from '@/components/lazel-experience';
-import ScrollGradientReveal from '@/components/ui/scroll-gradient-reveal';
+import ThemeScrollGradientReveal from '@/components/theme-scroll-gradient-reveal';
+import HalftoneWordmarkFooter from '@/components/ui/halftone-wordmark-footer';
+import { HoneyEmberBackground } from '@/components/ui/honey-ember-background';
+import { fetchReleases } from '@/lib/releases';
 import TaskGraph from '../TaskGraph.astro';
 import Install from '../Install.astro';
 
+const releaseSnapshot = await fetchReleases();
+
 const repo = 'https://github.com/rohan-prasen/lazel';
-const docs = repo + '#configure-a-workspace';
+const docsPath = '/docs';
+const gettingStartedPath = '/docs/guides/getting-started/';
 const changelog = repo + '/blob/main/CHANGELOG.md';
 const roadmapDoc = repo + '/blob/main/PLAN.md';
 const releases = repo + '/releases';
 const issues = repo + '/issues';
 
 const navigation = [
-  ['Config', '#config'], ['Benchmarks', '#scheduler'], ['Compare', '#compare'],
-  ['Roadmap', '#roadmap'], ['Install', '#install'], ['Docs', docs],
+  ['Docs', docsPath],
+  ['Config', '#config'],
+  ['Benchmarks', '#scheduler'],
+  ['Compare', '#compare'],
+  ['Roadmap', '#roadmap'],
+  ['Install', '#install'],
+];
+
+const footerColumns = [
+  {
+    title: 'Documentation',
+    links: [
+      { label: 'Docs overview', href: docsPath },
+      { label: 'Getting started', href: gettingStartedPath },
+      { label: 'Rust + Python example', href: repo + '/tree/main/examples/mixed-language' },
+    ],
+  },
+  {
+    title: 'Project',
+    links: [
+      { label: 'Releases', href: releases },
+      { label: 'Changelog', href: changelog },
+      { label: 'Roadmap (PLAN.md)', href: roadmapDoc },
+    ],
+  },
+  {
+    title: 'Community',
+    links: [
+      { label: 'GitHub', href: repo },
+      { label: 'Issues', href: issues },
+      { label: 'MIT / Apache-2.0', href: repo + '#license' },
+    ],
+  },
 ];
 
 const coldTrace = [
@@ -34,13 +71,34 @@ const warmTrace = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Lazel — Polyglot monorepo task runner (lazy + Bazel)</title>
+    <title>Lazel - Polyglot monorepo task runner (lazy + Bazel)</title>
     <meta
       name="description"
       content="Run existing build, test, and lint shell commands across Rust, Python, Go, and TypeScript in dependency order from one lazel.toml, with SHA-256 local caching and bounded parallelism."
     />
     <link rel="icon" href="/light.png" />
     <link rel="icon" href="/dark.png" media="(prefers-color-scheme: dark)" />
+    <script is:inline>
+      (() => {
+        try {
+          const saved = localStorage.getItem('starlight-theme');
+          const pref = saved === 'light' || saved === 'dark' ? saved : 'auto';
+          const resolved =
+            pref === 'auto'
+              ? window.matchMedia('(prefers-color-scheme: light)').matches
+                ? 'light'
+                : 'dark'
+              : pref;
+          document.documentElement.dataset.theme = resolved;
+          document.documentElement.dataset.themePref = pref;
+        } catch {
+          document.documentElement.dataset.theme = window.matchMedia('(prefers-color-scheme: light)').matches
+            ? 'light'
+            : 'dark';
+          document.documentElement.dataset.themePref = 'auto';
+        }
+      })();
+    </script>
   </head>
   <body>
     <div data-vaul-drawer-wrapper="" class="page-shell">
@@ -66,47 +124,68 @@ const warmTrace = [
         <div class="wrap masthead-inner">
           <div class="brand-group">
             <a class="brand" href="/" aria-label="Lazel home">
-              <img src="/dark.png" width="32" height="32" alt="" />
-              Lazel
+              <img class="logo-for-light" src="/light.png" width="28" height="28" alt="" />
+              <img class="logo-for-dark" src="/dark.png" width="28" height="28" alt="" />
+              <span class="brand-wordmark">lazel</span>
             </a>
-            <a class="version-tag" href={repo + '/releases/tag/v0.1.6'} aria-label="Lazel release v0.1.6">v0.1.6</a>
-            <span class="telemetry-chip" data-telemetry-readout aria-hidden="true">01/06 · Task graph</span>
+
+            <nav class="main-nav" aria-label="Primary">
+              {navigation.map(([title, href]) => <a href={href}>{title}</a>)}
+            </nav>
           </div>
 
-          <nav class="main-nav" aria-label="Primary">
-            {navigation.map(([title, href]) => <a href={href}>{title}</a>)}
-          </nav>
+          <div class="masthead-actions">
+            <button
+              type="button"
+              class="workbench-trigger"
+              data-open-workbench=""
+              aria-label="Open Lazel Workbench console"
+            >
+              <svg class="icon" aria-hidden="true"><use href="#terminal-prompt" /></svg>
+              <span class="wb-trigger-label">Workbench</span>
+              <kbd data-mod-key="">⌘K</kbd>
+            </button>
 
-          <button
-            type="button"
-            class="workbench-trigger"
-            data-open-workbench=""
-            aria-label="Open Lazel Workbench console"
-          >
-            <svg class="icon" aria-hidden="true"><use href="#terminal-prompt" /></svg>
-            <span class="wb-trigger-label">Workbench</span>
-            <kbd data-mod-key="">⌘K</kbd>
-          </button>
+            <button type="button" class="menu-toggle" popovertarget="mobile-nav">
+              Menu
+              <svg class="icon" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 6h14M2 12h14" /></svg>
+            </button>
+            <nav popover="auto" id="mobile-nav" aria-label="Mobile">
+              {navigation.map(([title, href]) => <a href={href}>{title}</a>)}
+            </nav>
+            <script>
+              const menu = document.getElementById("mobile-nav")!;
+              menu.addEventListener("click", (event) => {
+                if (event.target instanceof HTMLAnchorElement) menu.hidePopover();
+              });
+            </script>
 
-          <button type="button" class="menu-toggle" popovertarget="mobile-nav">
-            Menu <svg class="icon" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 6h14M2 12h14" /></svg>
-          </button>
-          <nav popover="auto" id="mobile-nav" aria-label="Mobile">
-            {navigation.map(([title, href]) => <a href={href}>{title}</a>)}
-          </nav>
-          <script>
-            const menu = document.getElementById("mobile-nav")!;
-            menu.addEventListener("click", (event) => {
-              if (event.target instanceof HTMLAnchorElement) menu.hidePopover();
-            });
-          </script>
+            <label class="theme-picker" aria-label="Select color theme">
+              <svg class="icon theme-icon-auto" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="12" rx="2" />
+                <path d="M8 20h8M12 16v4" />
+              </svg>
+              <svg class="icon theme-icon-light" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41" />
+              </svg>
+              <svg class="icon theme-icon-dark" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z" />
+              </svg>
+              <select data-theme-select="" aria-label="Color theme">
+                <option value="auto" selected>Auto</option>
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+              </select>
+            </label>
 
-          <a class="repo-link" href={repo} aria-label="View Lazel on GitHub">
-            <svg aria-hidden="true" viewBox="0 0 16 16" fill="currentColor" width="18" height="18">
-              <path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.39v-1.49c-2.23.48-2.7-1.07-2.7-1.07-.36-.93-.89-1.17-.89-1.17-.72-.5.06-.49.06-.49.8.06 1.22.83 1.22.83.72 1.22 1.87.87 2.32.66.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.96 0-.88.32-1.6.83-2.16-.08-.2-.36-1.02.08-2.13 0 0 .68-.22 2.2.82A7.7 7.7 0 0 1 8 3.7c.68 0 1.36.09 2 .27 1.52-1.04 2.2-.82 2.2-.82.44 1.11.16 1.93.08 2.13.51.56.83 1.28.83 2.16 0 3.08-1.87 3.75-3.66 3.95.29.25.55.74.55 1.5v2.31c0 .22.14.46.55.39A8 8 0 0 0 8 0Z" />
-            </svg>
-            <span>GitHub</span>
-          </a>
+            <a class="repo-link" href={repo} aria-label="View Lazel on GitHub">
+              <svg aria-hidden="true" viewBox="0 0 16 16" fill="currentColor" width="18" height="18">
+                <path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.39v-1.49c-2.23.48-2.7-1.07-2.7-1.07-.36-.93-.89-1.17-.89-1.17-.72-.5.06-.49.06-.49.8.06 1.22.83 1.22.83.72 1.22 1.87.87 2.32.66.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.96 0-.88.32-1.6.83-2.16-.08-.2-.36-1.02.08-2.13 0 0 .68-.22 2.2.82A7.7 7.7 0 0 1 8 3.7c.68 0 1.36.09 2 .27 1.52-1.04 2.2-.82 2.2-.82.44 1.11.16 1.93.08 2.13.51.56.83 1.28.83 2.16 0 3.08-1.87 3.75-3.66 3.95.29.25.55.74.55 1.5v2.31c0 .22.14.46.55.39A8 8 0 0 0 8 0Z" />
+              </svg>
+              <span>GitHub</span>
+            </a>
+          </div>
         </div>
         <div class="scroll-progress-track" aria-hidden="true">
           <div class="scroll-progress-fill"></div>
@@ -114,105 +193,145 @@ const warmTrace = [
       </header>
 
       <main id="main-content">
-        <section id="hero-thesis" class="hero-bench" aria-labelledby="intro">
-          <div class="wrap hero-grid">
-            <div class="hero-copy">
-              <h1 id="intro">Bazel discipline<br />without Starlark</h1>
-              <p class="hero-lead">
-                Lazel runs your monorepo’s shell commands in the order you set in <code>lazel.toml</code>. Add workers for parallel runs and enable local caching per task.
-              </p>
+        <HoneyEmberBackground className="hero-ember-stage">
+          <section id="hero-thesis" class="hero-bench" aria-labelledby="intro">
+            <div class="wrap">
+              <div class="hero-grid">
+                <div class="hero-copy">
+                  <h1 id="intro">Bazel discipline<br />without Starlark</h1>
+                  <p class="hero-lead">
+                    Run your monorepo’s shell commands in dependency order from one <code>lazel.toml</code>, with local caching and parallel workers.
+                  </p>
 
-              <div class="hero-actions">
-                <a id="hero-install-cta" href="#install" class="btn-primary">
-                  <svg class="icon" aria-hidden="true"><use href="#terminal-prompt" /></svg>
-                  Install Lazel
-                </a>
-                <a href={docs} class="btn-secondary">
-                  Read the docs
-                  <svg class="icon" aria-hidden="true"><use href="#arrow" /></svg>
-                </a>
-              </div>
-            </div>
+                  <div class="hero-install-stack">
+                    <div class="hero-os-tabs" role="group" aria-label="Quick install platform">
+                      <button type="button" class="hero-os-btn is-active" data-hero-os="macOS & Linux">
+                        macOS &amp; Linux
+                      </button>
+                      <span class="hero-os-divider" aria-hidden="true"></span>
+                      <button type="button" class="hero-os-btn" data-hero-os="Windows">
+                        Windows
+                      </button>
+                    </div>
 
-            <div class="routing-plate">
-              <div class="plate-rail">
-                <span class="plate-path">
-                  <span class="rivet" aria-hidden="true"></span>
-                  01 / Task graph
-                </span>
-                <div class="tab-group" role="group" aria-label="Inspect execution mode">
-                  <label class="tab-pin">
-                    <input id="run-cold" type="radio" name="hero-run" />
-                    First run
-                  </label>
-                  <label class="tab-pin">
-                    <input id="run-warm" type="radio" name="hero-run" />
-                    Cached run
-                  </label>
-                  <label class="tab-pin">
-                    <input id="run-par" checked type="radio" name="hero-run" />
-                    Parallel
-                  </label>
-                </div>
-              </div>
+                    <div class="hero-actions-row">
+                      <button
+                        type="button"
+                        class="hero-cmd-pill"
+                        data-hero-copy-install=""
+                        aria-label="Copy quick install command"
+                      >
+                        <span class="prompt" aria-hidden="true">$</span>
+                        <code data-hero-cmd-text="">curl -LsSf https://lazel.rohanprasenkedari.dev/install.sh | bash</code>
+                        <svg class="icon" aria-hidden="true"><use href="#copy-glyph" /></svg>
+                      </button>
 
-              <div class="dag-compartment">
-                <TaskGraph parallel />
-                <TaskGraph />
-                <div class="dag-status">
-                  <span class="status-cold">Rust builds the generator before Python runs</span>
-                  <span class="status-warm">Both outputs restored from the local cache</span>
-                  <span class="status-par">Example · API and web share one core build</span>
-                </div>
-              </div>
-
-              <div class="trace-well">
-                <div class="trace-cmd-row">
-                  <pre class="trace-cmd cmd-default"><code><span class="prompt">$</span>lazel run app:build</code></pre>
-                  <pre class="trace-cmd cmd-parallel"><code><span class="prompt">$</span>lazel run sink:build <span class="flag">--concurrency 2</span></code></pre>
-                  <div class="trace-controls">
-                    <button
-                      type="button"
-                      class="plate-micro-btn"
-                      data-copy-hero-cmd=""
-                      aria-label="Copy displayed command"
-                      hidden
-                    >
-                      <svg class="icon" aria-hidden="true"><use href="#copy-glyph" /></svg>
-                      <span>Copy</span>
-                    </button>
-                    <button
-                      type="button"
-                      class="plate-micro-btn is-signal"
-                      data-open-workbench=""
-                      data-workbench-tab="trace"
-                      aria-label="Simulate run in Lazel Workbench"
-                    >
-                      <span>Simulate</span>
-                      <svg class="icon" aria-hidden="true"><use href="#arrow" /></svg>
-                    </button>
+                      <a href={docsPath} class="btn-primary">
+                        Read the docs
+                        <svg class="icon" aria-hidden="true"><use href="#arrow" /></svg>
+                      </a>
+                    </div>
                   </div>
                 </div>
 
-                <samp>{coldTrace.map((line) => <span><b>lazel:</b> {line}</span>)}</samp>
-                <samp>{warmTrace.map((line) => <span><b>lazel:</b> {line}</span>)}</samp>
+                <div class="routing-plate">
+                  <div class="plate-rail">
+                    <span class="plate-path">Task graph</span>
+                    <div class="tab-group" role="group" aria-label="Inspect execution mode">
+                      <label class="tab-pin">
+                        <input id="run-cold" type="radio" name="hero-run" />
+                        First run
+                      </label>
+                      <label class="tab-pin">
+                        <input id="run-warm" type="radio" name="hero-run" />
+                        Cached run
+                      </label>
+                      <label class="tab-pin">
+                        <input id="run-par" checked type="radio" name="hero-run" />
+                        Parallel
+                      </label>
+                    </div>
+                  </div>
 
-                <pre class="parallel-trace"><code><span><b>[core:build]</b> compiled shared library</span><span><b>[api:build]</b> built API</span><span><b>[web:build]</b> built frontend</span><span><b>[sink:build]</b> packaged both outputs</span></code></pre>
+                  <div class="dag-compartment">
+                    <TaskGraph parallel />
+                    <TaskGraph />
+                    <div class="dag-status">
+                      <span class="status-cold">Rust builds the generator before Python runs</span>
+                      <span class="status-warm">Both outputs restored from the local cache</span>
+                      <span class="status-par">API and web share one core build</span>
+                    </div>
+                  </div>
+
+                  <div class="trace-well">
+                    <div class="trace-cmd-row">
+                      <pre class="trace-cmd cmd-default"><code><span class="prompt">$</span>lazel run app:build</code></pre>
+                      <pre class="trace-cmd cmd-parallel"><code><span class="prompt">$</span>lazel run sink:build <span class="flag">--concurrency 2</span></code></pre>
+                      <div class="trace-controls">
+                        <button
+                          type="button"
+                          class="plate-micro-btn"
+                          data-copy-hero-cmd=""
+                          aria-label="Copy displayed command"
+                          hidden
+                        >
+                          <svg class="icon" aria-hidden="true"><use href="#copy-glyph" /></svg>
+                          <span>Copy</span>
+                        </button>
+                        <button
+                          type="button"
+                          class="plate-micro-btn is-signal"
+                          data-open-workbench=""
+                          data-workbench-tab="trace"
+                          aria-label="Simulate run in Lazel Workbench"
+                        >
+                          <span>Simulate</span>
+                          <svg class="icon" aria-hidden="true"><use href="#arrow" /></svg>
+                        </button>
+                      </div>
+                    </div>
+
+                    <samp>{coldTrace.map((line) => <span><b>lazel:</b> {line}</span>)}</samp>
+                    <samp>{warmTrace.map((line) => <span><b>lazel:</b> {line}</span>)}</samp>
+
+                    <pre class="parallel-trace"><code><span><b>[core:build]</b> compiled shared library</span><span><b>[api:build]</b> built API</span><span><b>[web:build]</b> built frontend</span><span><b>[sink:build]</b> packaged both outputs</span></code></pre>
+                  </div>
+                </div>
+              </div>
+
+              <div class="metrics-band" aria-label="Measured highlights">
+                <div class="metric-cell">
+                  <span class="metric-value is-accent">6.6 ms</span>
+                  <span class="metric-label">Deleted outputs restored from local cache</span>
+                </div>
+                <div class="metric-cell">
+                  <span class="metric-value">206.0 ms</span>
+                  <span class="metric-label">Four-task diamond at 2 parallel slots</span>
+                </div>
+                <div class="metric-cell">
+                  <span class="metric-value">6 targets</span>
+                  <span class="metric-label">Prebuilt binaries across macOS, Linux, Windows</span>
+                </div>
+                <div class="metric-cell">
+                  <span class="metric-value">0 deps</span>
+                  <span class="metric-label">Single Rust binary wrapping existing tools</span>
+                </div>
               </div>
             </div>
-          </div>
-        </section>
+          </section>
+          <div class="hero-ember-fade" aria-hidden="true"></div>
+        </HoneyEmberBackground>
 
         <section id="config" class="page-section" aria-labelledby="config-title">
           <div class="wrap">
             <div class="section-intro">
-              <h2 id="config-title"><span class="index" aria-hidden="true">02</span>Set the build order in lazel.toml</h2>
+              <h2 id="config-title">Set the build order in lazel.toml</h2>
               <p>
-                Put <code>lazel.toml</code> at the repository root. Run <code>lazel run api:test</code> from any subdirectory and Lazel checks the graph, builds the Rust generator, then runs the Python tests.
+                Put <code>lazel.toml</code> at the repository root. Run <code>lazel run api:test</code> from any subdirectory to validate the graph, build the Rust generator, and run the Python tests.
               </p>
             </div>
 
-            <div class="config-layout" data-reveal="">
+            <div class="config-layout">
               <div class="config-code-bay">
                 <div class="bay-bar">
                   <span>Root workspace configuration</span>
@@ -230,7 +349,6 @@ const warmTrace = [
                     </button>
                   </div>
                 </div>
-                <div class="scroll-cue">Scroll sideways for longer lines →</div>
                 <pre class="annotated-toml" tabindex="0" aria-label="Example lazel.toml"><code><span class="toml-group" data-pin-group="1"><span class="pin-badge" data-pin="1" aria-hidden="true"></span> <span class="toml-sec">[projects.generator]</span>
    <span class="toml-key">dir</span> = <span class="toml-str">"generator"</span></span>
 
@@ -268,28 +386,28 @@ const warmTrace = [
                   <span class="pin-badge" aria-hidden="true">2</span>
                   <div>
                     <h3>Shell commands</h3>
-                    <p>Commands execute in the project directory through <code>/bin/sh -c</code> on macOS and Linux and <code>cmd.exe</code> on local drives on Windows, preserving exact exit codes.</p>
+                    <p>Commands run in the project directory via <code>/bin/sh -c</code> on Unix and <code>cmd.exe</code> on local Windows drives, preserving exact exit codes.</p>
                   </div>
                 </div>
                 <div class="ledger-item" data-pin-item="3">
                   <span class="pin-badge" aria-hidden="true">3</span>
                   <div>
                     <h3>Shared dependencies</h3>
-                    <p>Use <code>depends_on</code> to name a task in another project. If two tasks need the same build, Lazel runs or restores it once.</p>
+                    <p>Use <code>depends_on</code> to reference a task in another project. Shared prerequisites run or restore once per execution.</p>
                   </div>
                 </div>
                 <div class="ledger-item" data-pin-item="4">
                   <span class="pin-badge" aria-hidden="true">4</span>
                   <div>
-                    <h3>What goes into a cache key</h3>
-                    <p>Cached tasks run in an isolated environment and hash declared <code>inputs</code> globs, <code>env</code> values (distinguishing unset from empty), and upstream fingerprints. Pass <code><span class="flag">--no-cache</span></code> to bypass.</p>
+                    <h3>Deterministic cache keys</h3>
+                    <p>Cached tasks run in an isolated environment and hash declared <code>inputs</code> globs, <code>env</code> values, and upstream keys. Pass <code><span class="flag">--no-cache</span></code> to bypass.</p>
                   </div>
                 </div>
                 <div class="ledger-item" data-pin-item="5">
                   <span class="pin-badge" aria-hidden="true">5</span>
                   <div>
                     <h3>Interactive tasks</h3>
-                    <p>Set <code>interactive = true</code> on uncached REPLs or prompts so Lazel pauses sibling launches and hands over inherited <code>stdin</code>, <code>stdout</code>, and <code>stderr</code>.</p>
+                    <p>Set <code>interactive = true</code> on uncached REPLs or prompts so Lazel pauses sibling launches and hands over inherited standard streams.</p>
                   </div>
                 </div>
               </div>
@@ -297,44 +415,40 @@ const warmTrace = [
           </div>
         </section>
 
-        <ScrollGradientReveal
+        <ThemeScrollGradientReveal
           client:visible={{ rootMargin: "400px" }}
           className="build-reveal"
           label="Parallel build example"
-          beforeColor="#161a20"
-          gradient={["#514027", "#f2a900", "#ffce64", "#985614", "#34281c"]}
-          afterColor="#161a20"
-          scrollLength={1.6}
-          waveHeight={0.52}
-          waveWidth={0.34}
+          scrollLength={4.2}
+          waveHeight={0.78}
+          waveWidth={0.48}
+          softness={0.62}
+          grain={5}
+          smoothness={0.14}
           beforeText="Four tasks"
           beforeText2="One shared build"
-          beforeTextColor="#eef2f7"
-          beforeTextColor2="#f2a900"
           afterText="API and web"
           afterText2="build in parallel"
-          afterTextColor="#eef2f7"
-          afterTextColor2="#f2a900"
           fontFamily="var(--font-display)"
           fontWeight={600}
-          fontSize={82}
-          tabletFontSize={64}
-          phoneFontSize={34}
-          letterSpacing="-0.025em"
+          fontSize={84}
+          tabletFontSize={62}
+          phoneFontSize={36}
+          letterSpacing="-0.03em"
         />
 
         <section id="scheduler" class="page-section" aria-labelledby="scheduler-title">
           <div class="wrap">
             <div class="section-intro">
-              <h2 id="scheduler-title"><span class="index" aria-hidden="true">03</span>One worker or two?</h2>
+              <h2 id="scheduler-title">One worker or two?</h2>
               <p>
-                Lazel runs one task at a time by default. Set the worker limit with <code><span class="flag">--concurrency</span> &lt;n&gt;</code>. Before starting, Lazel checks that tasks running together won’t write to overlapping <code>outputs</code>.
+                Lazel runs one task at a time by default. Raise the worker limit with <code><span class="flag">--concurrency</span> &lt;n&gt;</code> after preflight confirms tasks will not write overlapping <code>outputs</code>.
               </p>
             </div>
 
-            <div class="timing-plate" data-reveal="">
+            <div class="timing-plate">
               <div class="bay-bar">
-                <span>Four-task diamond on Apple Silicon · median of three trials per setting</span>
+                <span>Four-task diamond on Apple Silicon, median of three trials</span>
                 <code>.lazel/cache/</code>
               </div>
 
@@ -414,7 +528,7 @@ const warmTrace = [
 
               <div class="timing-note">
                 <span>
-                  These timings cover one small workload. Both warm runs and restores recorded four cache hits. Click any row to copy its command.
+                  Both warm runs and restores recorded four cache hits on this fixture. Click any row to copy its command.
                 </span>
                 <button
                   type="button"
@@ -427,24 +541,38 @@ const warmTrace = [
                   <svg class="icon" aria-hidden="true"><use href="#arrow" /></svg>
                 </button>
               </div>
+            </div>
 
-              <div class="mechanics-row">
-                <div class="mechanic-col">
+            <div class="mechanics-bento">
+              <div class="mechanic-card is-wide">
+                <div>
                   <h3>Select tasks by project</h3>
                   <p>
-                    Select bare task names across the workspace with <code>lazel run build lint <span class="flag">--filter</span> "app-*"</code>. Every operand must match at least one target, and cross-project prerequisites still run automatically.
+                    Run bare task names across matching projects with <code>lazel run build lint <span class="flag">--filter</span> "app-*"</code>. Every operand must match at least one target, and cross-project prerequisites still run automatically.
                   </p>
                 </div>
-                <div class="mechanic-col">
+                <div class="mechanic-snippet" aria-label="Filtered execution output example">
+                  <span class="cmd-line"><span class="prompt">$</span>lazel run build lint --filter "app-*"</span>
+                  <div><span class="hit">cache hit</span> core:build (shared prerequisite)</div>
+                  <div>[app-api:build] completed in services/api</div>
+                  <div>[app-web:build] completed in apps/web</div>
+                </div>
+              </div>
+
+              <div class="mechanic-card">
+                <div>
                   <h3>Follow each task’s output</h3>
                   <p>
-                    Parallel tasks receive <code>EOF</code> on <code>stdin</code> and emit framed, byte-preserving output labeled with <code>project:task</code> so you can follow each task’s logs.
+                    Parallel tasks receive <code>EOF</code> on <code>stdin</code> and emit framed, byte-preserving output labeled with <code>project:task</code> so interleaved streams stay readable.
                   </p>
                 </div>
-                <div class="mechanic-col">
-                  <h3>Stop a run</h3>
+              </div>
+
+              <div class="mechanic-card">
+                <div>
+                  <h3>Stop a run cleanly</h3>
                   <p>
-                    If a task fails, Lazel lets running tasks finish and returns the first failure code. Press <code>Ctrl-C</code> to stop the whole process tree (exit <code>130</code>).
+                    When a task fails, Lazel lets active siblings drain and returns the first failure code. Press <code>Ctrl-C</code> to terminate the entire process tree with exit <code>130</code>.
                   </p>
                 </div>
               </div>
@@ -455,76 +583,118 @@ const warmTrace = [
         <section id="compare" class="page-section" aria-labelledby="compare-title">
           <div class="wrap">
             <div class="section-intro">
-              <h2 id="compare-title"><span class="index" aria-hidden="true">04</span>How Lazel compares</h2>
+              <h2 id="compare-title">How Lazel compares</h2>
               <p>
-                Lazel takes its name from lazy + Bazel. It fits mixed-language repositories where teams want dependency ordering and local caching while keeping their existing commands.
+                Built for mixed-language repositories that want dependency ordering and local SHA-256 caching while keeping existing shell commands intact.
               </p>
             </div>
 
-            <p class="scroll-cue">Scroll sideways to compare all five columns →</p>
-            <div class="matrix-scroll" tabindex="0" role="region" aria-labelledby="compare-title" data-reveal="">
-              <table class="compare-table">
-                <thead>
-                  <tr>
-                    <th scope="col">Capability</th>
-                    <th scope="col" class="col-lazel">Lazel (v0.1.6)</th>
-                    <th scope="col">GNU Make &amp; scripts</th>
-                    <th scope="col">Turborepo</th>
-                    <th scope="col">Bazel</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <th scope="row">Configuration model</th>
-                    <td class="col-lazel">One root <code>lazel.toml</code> wrapping existing shell commands</td>
-                    <td><code>Makefile</code> rules with tab sensitivity and manual <code>.PHONY</code> targets</td>
-                    <td><code>turbo.json</code> coupled to JS <code>package.json</code> scripts</td>
-                    <td><code>MODULE.bazel</code>, <code>BUILD</code> files, and Starlark rule sets</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">Language &amp; ecosystem coupling</th>
-                    <td class="col-lazel">Language-agnostic (Rust, Python, Go, C++, JS) with zero runtime deps</td>
-                    <td>Language-agnostic, relies on host POSIX shell utilities</td>
-                    <td>Anchored to npm, pnpm, Yarn, or Bun workspace manifests</td>
-                    <td>Polyglot, requires language-specific Starlark toolchains</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">Cache invalidation</th>
-                    <td class="col-lazel">SHA-256 over declared <code>inputs</code> globs, isolated <code>env</code>, and upstream keys</td>
-                    <td>Filesystem modification timestamps (<code>mtime</code>) only</td>
-                    <td>Content hashing across JS workspace package files and env</td>
-                    <td>Strict hermetic action digests across declared inputs</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">Parallel output safety</th>
-                    <td class="col-lazel">Preflight rejects overlapping declared <code>outputs</code>; staged restore with rollback</td>
-                    <td>Unchecked concurrent writes under <code>make -j</code></td>
-                    <td>Task-level output caching per package directory</td>
-                    <td>Sandboxed per-action output trees</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">Native Windows support</th>
-                    <td class="col-lazel">Native x86-64 &amp; ARM64 binary, <code>cmd.exe</code> recipes, and Job Object cleanup</td>
-                    <td>Native ports available. Recipes may need Unix utilities.</td>
-                    <td>Supported where Node.js and JS package managers run</td>
-                    <td>Supported with Windows Bazel launcher and MSVC/MSYS setup</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">Install &amp; maintenance</th>
-                    <td class="col-lazel">Single verified binary plus built-in <code>lazel update</code></td>
-                    <td>Available via system packages</td>
-                    <td>Distributed through Node/npm tooling</td>
-                    <td>Bazelisk wrapper plus persistent JVM server daemon</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">Remote caching</th>
-                    <td class="col-lazel">Planned on open roadmap (local SHA-256 cache shipped)</td>
-                    <td>Not built in</td>
-                    <td>Shipped</td>
-                    <td>Shipped</td>
-                  </tr>
-                </tbody>
-              </table>
+            <div class="compare-showcase" role="region" aria-labelledby="compare-title">
+              <div class="compare-others">
+                <div class="compare-col-head">
+                  <h3>Other tools</h3>
+                  <span class="compare-col-meta">GNU Make, Turborepo, Bazel</span>
+                </div>
+                <ul class="compare-list is-others">
+                  <li>
+                    <svg class="compare-icon" viewBox="0 0 16 16" aria-hidden="true">
+                      <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" />
+                    </svg>
+                    <span><code>Makefile</code> rules with tab sensitivity, manual <code>.PHONY</code> targets, and <code>mtime</code>-only invalidation</span>
+                  </li>
+                  <li>
+                    <svg class="compare-icon" viewBox="0 0 16 16" aria-hidden="true">
+                      <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" />
+                    </svg>
+                    <span><strong>Turborepo</strong> coupled to Node.js and <code>package.json</code> workspace manifests</span>
+                  </li>
+                  <li>
+                    <svg class="compare-icon" viewBox="0 0 16 16" aria-hidden="true">
+                      <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" />
+                    </svg>
+                    <span><strong>Bazel</strong> requiring <code>MODULE.bazel</code>, <code>BUILD</code> files, and Starlark toolchains</span>
+                  </li>
+                  <li>
+                    <svg class="compare-icon" viewBox="0 0 16 16" aria-hidden="true">
+                      <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" />
+                    </svg>
+                    <span>Unchecked concurrent writes under <code>make -j</code> without output-overlap guards</span>
+                  </li>
+                  <li>
+                    <svg class="compare-icon" viewBox="0 0 16 16" aria-hidden="true">
+                      <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" />
+                    </svg>
+                    <span>Persistent JVM server daemons or POSIX shell assumptions on Windows</span>
+                  </li>
+                  <li>
+                    <svg class="compare-icon" viewBox="0 0 16 16" aria-hidden="true">
+                      <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" />
+                    </svg>
+                    <span>Fragmented per-language scripts across Rust, Python, Go, C++, and TypeScript</span>
+                  </li>
+                  <li>
+                    <svg class="compare-icon" viewBox="0 0 16 16" aria-hidden="true">
+                      <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" />
+                    </svg>
+                    <span>Steep migration ceremony before caching a single existing shell command</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div class="compare-highlighted">
+                <div class="compare-col-head is-lazel">
+                  <div class="compare-brand">
+                    <img class="brand-mark-light" src="/light.png" alt="" width="24" height="24" />
+                    <img class="brand-mark-dark" src="/dark.png" alt="" width="24" height="24" />
+                    <span class="compare-brand-wordmark">lazel</span>
+                  </div>
+                  <span class="compare-col-meta" data-latest-release-badge>{releaseSnapshot.latestTag} shipped</span>
+                </div>
+                <ul class="compare-list is-lazel">
+                  <li>
+                    <svg class="compare-icon" viewBox="0 0 16 16" aria-hidden="true">
+                      <path d="M3.5 8.5l3 3 6-6.5" />
+                    </svg>
+                    <span>One root <code>lazel.toml</code> wrapping the exact shell commands you already run</span>
+                  </li>
+                  <li>
+                    <svg class="compare-icon" viewBox="0 0 16 16" aria-hidden="true">
+                      <path d="M3.5 8.5l3 3 6-6.5" />
+                    </svg>
+                    <span>Language-agnostic across Rust, Python, Go, C++, and JS with zero runtime deps</span>
+                  </li>
+                  <li>
+                    <svg class="compare-icon" viewBox="0 0 16 16" aria-hidden="true">
+                      <path d="M3.5 8.5l3 3 6-6.5" />
+                    </svg>
+                    <span>SHA-256 local caching over declared <code>inputs</code>, isolated <code>env</code>, and upstream keys</span>
+                  </li>
+                  <li>
+                    <svg class="compare-icon" viewBox="0 0 16 16" aria-hidden="true">
+                      <path d="M3.5 8.5l3 3 6-6.5" />
+                    </svg>
+                    <span>Preflight rejects overlapping declared <code>outputs</code>; staged restore with rollback</span>
+                  </li>
+                  <li>
+                    <svg class="compare-icon" viewBox="0 0 16 16" aria-hidden="true">
+                      <path d="M3.5 8.5l3 3 6-6.5" />
+                    </svg>
+                    <span>Native x86-64 &amp; ARM64 binary with <code>cmd.exe</code> recipes and Windows Job Objects</span>
+                  </li>
+                  <li>
+                    <svg class="compare-icon" viewBox="0 0 16 16" aria-hidden="true">
+                      <path d="M3.5 8.5l3 3 6-6.5" />
+                    </svg>
+                    <span>Single verified binary plus built-in <code>lazel update</code> and zero background daemons</span>
+                  </li>
+                  <li>
+                    <svg class="compare-icon" viewBox="0 0 16 16" aria-hidden="true">
+                      <path d="M3.5 8.5l3 3 6-6.5" />
+                    </svg>
+                    <span>Local SHA-256 cache shipped today; remote caching tracked openly in <code>PLAN.md</code></span>
+                  </li>
+                </ul>
+              </div>
             </div>
           </div>
         </section>
@@ -532,54 +702,35 @@ const warmTrace = [
         <section id="roadmap" class="page-section" aria-labelledby="roadmap-title">
           <div class="wrap">
             <div class="section-intro">
-              <h2 id="roadmap-title"><span class="index" aria-hidden="true">05</span>Releases and roadmap</h2>
+              <h2 id="roadmap-title">Releases and roadmap</h2>
               <p>
-                The roadmap lists planned work without release dates. Follow progress in <a class="action-link" href={roadmapDoc}>PLAN.md <svg class="icon" aria-hidden="true"><use href="#external" /></svg></a>.
+                Planned work is tracked openly without artificial release dates. Follow progress in <a class="action-link" href={roadmapDoc}>PLAN.md <svg class="icon" aria-hidden="true"><use href="#external" /></svg></a>.
               </p>
             </div>
 
-            <div class="roadmap-split" data-reveal="">
+            <div class="roadmap-split">
               <div class="ledger-column">
                 <div class="ledger-head">
-                  <h3><span class="status-dot is-shipped" aria-hidden="true"></span>Shipped releases</h3>
-                  <span class="ledger-count">v0.1.0 – v0.1.6</span>
+                  <h3>Shipped releases</h3>
+                  <span class="ledger-count" data-release-range>{releaseSnapshot.rangeLabel}</span>
                 </div>
-                <ul class="milestone-list">
-                  <li>
-                    <div class="milestone-top">
-                      <h3>Parallel runs and filters</h3>
-                      <span class="milestone-tag"><a href={repo + '/releases/tag/v0.1.6'}>v0.1.6</a></span>
-                    </div>
-                    <p>Select projects with <code><span class="flag">--filter</span></code> and set a worker limit with <code><span class="flag">--concurrency</span></code>. Lazel checks for conflicting outputs before starting.</p>
-                  </li>
-                  <li>
-                    <div class="milestone-top">
-                      <h3>Local caching</h3>
-                      <span class="milestone-tag"><a href={repo + '/releases/tag/v0.1.5'}>v0.1.5</a></span>
-                    </div>
-                    <p>Set <code>cache = true</code> for tasks whose outputs you want to reuse. Lazel verifies saved files before restoring them from <code>.lazel/cache/</code>.</p>
-                  </li>
-                  <li>
-                    <div class="milestone-top">
-                      <h3>Six native builds and self-update</h3>
-                      <span class="milestone-tag"><a href={repo + '/releases/tag/v0.1.4'}>v0.1.3 – v0.1.4</a></span>
-                    </div>
-                    <p>Native Windows <code>cmd.exe</code> support, Bash and PowerShell SHA-256 installers across x86-64 and ARM64, and atomic <code>lazel update</code> / <code>lazel upgrade</code> commands.</p>
-                  </li>
-                  <li>
-                    <div class="milestone-top">
-                      <h3>Workspace and dependency checks</h3>
-                      <span class="milestone-tag"><a href={repo + '/releases/tag/v0.1.1'}>v0.1.0 – v0.1.1</a></span>
-                    </div>
-                    <p>Lazel searches parent directories for <code>lazel.toml</code>, even across Git boundaries. It checks for missing tasks and cycles before running a command.</p>
-                  </li>
+                <ul class="milestone-list" data-shipped-releases-list>
+                  {releaseSnapshot.releases.map((release) => (
+                    <li>
+                      <div class="milestone-top">
+                        <h3>{release.title}</h3>
+                        <span class="milestone-tag"><a href={release.url}>{release.tag}</a></span>
+                      </div>
+                      <p>{release.summary}</p>
+                    </li>
+                  ))}
                 </ul>
               </div>
 
               <div class="ledger-column">
                 <div class="ledger-head">
-                  <h3><span class="status-dot is-planned" aria-hidden="true"></span>Next on the roadmap</h3>
-                  <span class="ledger-count">Milestones 3 – 7</span>
+                  <h3>Next on the roadmap</h3>
+                  <span class="ledger-count">Milestones 3-7</span>
                 </div>
                 <ul class="milestone-list">
                   <li>
@@ -594,7 +745,7 @@ const warmTrace = [
                       <h3>Shared cache for CI and teams</h3>
                       <span class="milestone-tag">Milestone 4</span>
                     </div>
-                    <p>Verify shared outputs over HTTPS, limit downloads, and give untrusted CI jobs read-only access. Run locally when the cache is unavailable.</p>
+                    <p>Verify shared outputs over HTTPS, limit downloads, and give untrusted CI jobs read-only access while running locally when the cache is unavailable.</p>
                   </li>
                   <li>
                     <div class="milestone-top">
@@ -606,7 +757,7 @@ const warmTrace = [
                   <li>
                     <div class="milestone-top">
                       <h3><code>lazel import turbo</code> &amp; deployment <code>prune</code></h3>
-                      <span class="milestone-tag">Milestones 6 – 7</span>
+                      <span class="milestone-tag">Milestones 6-7</span>
                     </div>
                     <p>Convert <code>turbo.json</code> to <code>lazel.toml</code> and package only the projects a Docker build needs.</p>
                   </li>
@@ -619,25 +770,26 @@ const warmTrace = [
         <Install />
       </main>
 
-      <footer class="site-footer">
-        <div class="wrap footer-inner">
-          <div class="brand-group">
-            <a class="brand" href="/" aria-label="Lazel home">
-              <img src="/dark.png" width="28" height="28" alt="" />
-              Lazel
-            </a>
-          </div>
-          <div class="footer-links">
-            <a href={docs}>Documentation</a>
-            <a href={repo + '/tree/main/examples/mixed-language'}>Rust + Python Example</a>
-            <a href={changelog}>Changelog</a>
-            <a href={releases}>Releases</a>
-            <a href={issues}>Issues</a>
-            <a href={repo}>GitHub</a>
-            <a href={repo + '#license'}>MIT / Apache-2.0</a>
-          </div>
-        </div>
-      </footer>
+      <HalftoneWordmarkFooter
+        client:idle
+        wordmark="lazel"
+        label="lazel"
+        logoSrc="/light.png"
+        logoDarkSrc="/dark.png"
+        meta="Polyglot monorepo task runner"
+        columns={footerColumns}
+        preset="paper"
+        palette={{ background: '#ffffff', ink: '#18120c', warm: '#e67300' }}
+        darkPalette={{ background: '#09090b', ink: '#f5f5f7', warm: '#f2a900' }}
+        fontFamily='"Barlow Semi Condensed", system-ui, sans-serif'
+        fontWeight={700}
+        monoFamily='"JetBrains Mono Variable", ui-monospace, monospace'
+        dotGap={6}
+        radius={88}
+        crop={0.18}
+        grain={0.35}
+        height="clamp(500px, 44vw, 600px)"
+      />
     </div>
 
     <LazelExperience client:load />
