@@ -1,0 +1,35 @@
+import { copyFileSync, readFileSync } from "node:fs";
+import react from "@astrojs/react";
+import tailwindcss from "@tailwindcss/vite";
+import { defineConfig } from "astro/config";
+
+const INSTALL_SCRIPTS = ["install.sh", "install.ps1"];
+
+function installerScripts() {
+  return {
+    name: "lazel-installer-scripts",
+    hooks: {
+      "astro:server:setup"({ server }) {
+        server.middlewares.use((req, res, next) => {
+          if (req.method !== "GET" && req.method !== "HEAD") return next();
+          const pathname = req.url?.split("?")[0];
+          const name = INSTALL_SCRIPTS.find((file) => `/${file}` === pathname);
+          if (!name) return next();
+          const source = new URL(`../script/${name}`, import.meta.url);
+          res.setHeader("Content-Type", "text/plain; charset=utf-8");
+          res.end(req.method === "HEAD" ? undefined : readFileSync(source));
+        });
+      },
+      "astro:build:done"({ dir }) {
+        for (const name of INSTALL_SCRIPTS) {
+          copyFileSync(new URL(`../script/${name}`, import.meta.url), new URL(name, dir));
+        }
+      },
+    },
+  };
+}
+
+export default defineConfig({
+  integrations: [react(), installerScripts()],
+  vite: { plugins: [tailwindcss()] },
+});

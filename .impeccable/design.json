@@ -1,0 +1,383 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-17T20:13:24.820195+00:00",
+  "title": "Design System: Lazel",
+  "extensions": {
+    "colorMeta": {
+      "bg-bench": {
+        "role": "neutral",
+        "displayName": "Gunmetal bench",
+        "canonical": "#161a20",
+        "tonalRamp": [
+          "oklch(15% 0.0044 258.4)",
+          "oklch(26% 0.0077 258.4)",
+          "oklch(38% 0.0112 258.4)",
+          "oklch(49% 0.0133 258.4)",
+          "oklch(61% 0.0133 258.4)",
+          "oklch(72% 0.0107 258.4)",
+          "oklch(84% 0.0061 258.4)",
+          "oklch(95% 0.0019 258.4)"
+        ]
+      },
+      "bg-plate": {
+        "role": "neutral",
+        "displayName": "Plate",
+        "canonical": "#1c2127",
+        "tonalRamp": [
+          "oklch(15% 0.0045 253.1)",
+          "oklch(26% 0.0079 253.1)",
+          "oklch(38% 0.0115 253.1)",
+          "oklch(49% 0.0136 253.1)",
+          "oklch(61% 0.0136 253.1)",
+          "oklch(72% 0.0109 253.1)",
+          "oklch(84% 0.0062 253.1)",
+          "oklch(95% 0.0019 253.1)"
+        ]
+      },
+      "bg-plate-alt": {
+        "role": "neutral",
+        "displayName": "Plate alt",
+        "canonical": "#262d35",
+        "tonalRamp": [
+          "oklch(15% 0.0059 251.9)",
+          "oklch(26% 0.0102 251.9)",
+          "oklch(38% 0.0149 251.9)",
+          "oklch(49% 0.0176 251.9)",
+          "oklch(61% 0.0176 251.9)",
+          "oklch(72% 0.0141 251.9)",
+          "oklch(84% 0.0081 251.9)",
+          "oklch(95% 0.0025 251.9)"
+        ]
+      },
+      "bg-well": {
+        "role": "neutral",
+        "displayName": "Well",
+        "canonical": "#0d1015",
+        "tonalRamp": [
+          "oklch(15% 0.0038 260.6)",
+          "oklch(26% 0.0067 260.6)",
+          "oklch(38% 0.0097 260.6)",
+          "oklch(49% 0.0115 260.6)",
+          "oklch(61% 0.0115 260.6)",
+          "oklch(72% 0.0092 260.6)",
+          "oklch(84% 0.0053 260.6)",
+          "oklch(95% 0.0016 260.6)"
+        ]
+      },
+      "bg-row-hover": {
+        "role": "neutral",
+        "displayName": "Row hover",
+        "canonical": "#212833",
+        "tonalRamp": [
+          "oklch(15% 0.0076 259.4)",
+          "oklch(26% 0.0132 259.4)",
+          "oklch(38% 0.0192 259.4)",
+          "oklch(49% 0.0228 259.4)",
+          "oklch(61% 0.0228 259.4)",
+          "oklch(72% 0.0182 259.4)",
+          "oklch(84% 0.0104 259.4)",
+          "oklch(95% 0.0033 259.4)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#eef2f7",
+        "tonalRamp": [
+          "oklch(15% 0.0027 253.9)",
+          "oklch(26% 0.0046 253.9)",
+          "oklch(38% 0.0067 253.9)",
+          "oklch(49% 0.0080 253.9)",
+          "oklch(61% 0.0080 253.9)",
+          "oklch(72% 0.0064 253.9)",
+          "oklch(84% 0.0036 253.9)",
+          "oklch(95% 0.0011 253.9)"
+        ]
+      },
+      "ink-secondary": {
+        "role": "neutral",
+        "displayName": "Ink secondary",
+        "canonical": "#b9c5d4",
+        "tonalRamp": [
+          "oklch(15% 0.0083 254.0)",
+          "oklch(26% 0.0144 254.0)",
+          "oklch(38% 0.0210 254.0)",
+          "oklch(49% 0.0249 254.0)",
+          "oklch(61% 0.0249 254.0)",
+          "oklch(72% 0.0199 254.0)",
+          "oklch(84% 0.0114 254.0)",
+          "oklch(95% 0.0036 254.0)"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Ink muted",
+        "canonical": "#93a3b8",
+        "tonalRamp": [
+          "oklch(15% 0.0119 255.3)",
+          "oklch(26% 0.0206 255.3)",
+          "oklch(38% 0.0301 255.3)",
+          "oklch(49% 0.0357 255.3)",
+          "oklch(61% 0.0357 255.3)",
+          "oklch(72% 0.0285 255.3)",
+          "oklch(84% 0.0163 255.3)",
+          "oklch(95% 0.0051 255.3)"
+        ]
+      },
+      "ink-on-signal": {
+        "role": "neutral",
+        "displayName": "Ink on signal",
+        "canonical": "#121519",
+        "tonalRamp": [
+          "oklch(15% 0.0031 255.6)",
+          "oklch(26% 0.0054 255.6)",
+          "oklch(38% 0.0079 255.6)",
+          "oklch(49% 0.0094 255.6)",
+          "oklch(61% 0.0094 255.6)",
+          "oklch(72% 0.0075 255.6)",
+          "oklch(84% 0.0043 255.6)",
+          "oklch(95% 0.0013 255.6)"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Rule",
+        "canonical": "#303840",
+        "tonalRamp": [
+          "oklch(15% 0.0094 256.8)",
+          "oklch(26% 0.0164 256.8)",
+          "oklch(38% 0.0239 256.8)",
+          "oklch(49% 0.0283 256.8)",
+          "oklch(61% 0.0283 256.8)",
+          "oklch(72% 0.0226 256.8)",
+          "oklch(84% 0.0129 256.8)",
+          "oklch(95% 0.0040 256.8)"
+        ]
+      },
+      "rule-strong": {
+        "role": "neutral",
+        "displayName": "Rule strong",
+        "canonical": "#39434e",
+        "tonalRamp": [
+          "oklch(15% 0.0124 258.9)",
+          "oklch(26% 0.0215 258.9)",
+          "oklch(38% 0.0315 258.9)",
+          "oklch(49% 0.0373 258.9)",
+          "oklch(61% 0.0373 258.9)",
+          "oklch(72% 0.0298 258.9)",
+          "oklch(84% 0.0170 258.9)",
+          "oklch(95% 0.0053 258.9)"
+        ]
+      },
+      "signal": {
+        "role": "primary",
+        "displayName": "Safety saffron",
+        "canonical": "#f2a900",
+        "tonalRamp": [
+          "oklch(15% 0.0546 77.6)",
+          "oklch(26% 0.0947 77.6)",
+          "oklch(38% 0.1384 77.6)",
+          "oklch(49% 0.1639 77.6)",
+          "oklch(61% 0.1639 77.6)",
+          "oklch(72% 0.1311 77.6)",
+          "oklch(84% 0.0749 77.6)",
+          "oklch(95% 0.0234 77.6)"
+        ]
+      },
+      "signal-hover": {
+        "role": "primary",
+        "displayName": "Signal hover",
+        "canonical": "#ffbc1f",
+        "tonalRamp": [
+          "oklch(15% 0.0555 81.6)",
+          "oklch(26% 0.0963 81.6)",
+          "oklch(38% 0.1407 81.6)",
+          "oklch(49% 0.1666 81.6)",
+          "oklch(61% 0.1666 81.6)",
+          "oklch(72% 0.1333 81.6)",
+          "oklch(84% 0.0762 81.6)",
+          "oklch(95% 0.0238 81.6)"
+        ]
+      },
+      "signal-tint": {
+        "role": "primary",
+        "displayName": "Signal tint",
+        "canonical": "rgba(242, 169, 0, 0.13)",
+        "tonalRamp": [
+          "oklch(15% 0.0546 77.6)",
+          "oklch(26% 0.0947 77.6)",
+          "oklch(38% 0.1384 77.6)",
+          "oklch(49% 0.1639 77.6)",
+          "oklch(61% 0.1639 77.6)",
+          "oklch(72% 0.1311 77.6)",
+          "oklch(84% 0.0749 77.6)",
+          "oklch(95% 0.0234 77.6)"
+        ]
+      },
+      "cache-hit": {
+        "role": "secondary",
+        "displayName": "Mint",
+        "canonical": "#34d399",
+        "tonalRamp": [
+          "oklch(15% 0.0512 163.2)",
+          "oklch(26% 0.0887 163.2)",
+          "oklch(38% 0.1296 163.2)",
+          "oklch(49% 0.1535 163.2)",
+          "oklch(61% 0.1535 163.2)",
+          "oklch(72% 0.1228 163.2)",
+          "oklch(84% 0.0702 163.2)",
+          "oklch(95% 0.0219 163.2)"
+        ]
+      },
+      "cache-tint": {
+        "role": "secondary",
+        "displayName": "Cache tint",
+        "canonical": "rgba(52, 211, 153, 0.13)",
+        "tonalRamp": [
+          "oklch(15% 0.0512 163.2)",
+          "oklch(26% 0.0887 163.2)",
+          "oklch(38% 0.1296 163.2)",
+          "oklch(49% 0.1535 163.2)",
+          "oklch(61% 0.1535 163.2)",
+          "oklch(72% 0.1228 163.2)",
+          "oklch(84% 0.0702 163.2)",
+          "oklch(95% 0.0219 163.2)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Hero thesis"
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section headings"
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Mechanisms and milestones"
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Explanations"
+      },
+      "trace": {
+        "displayName": "Trace",
+        "purpose": "Task output"
+      }
+    },
+    "shadows": [
+      {
+        "name": "action",
+        "value": "0 8px 20px rgba(7, 10, 14, 0.42)",
+        "purpose": "Install action"
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Trace reveal"
+      },
+      {
+        "name": "route",
+        "value": "1.15s ease-in-out",
+        "purpose": "Trace the active dependency path twice."
+      },
+      {
+        "name": "operating-system",
+        "value": "0.22s cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Slide the system selection when motion is enabled."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "stack",
+        "value": "1040px"
+      },
+      {
+        "name": "compact",
+        "value": "760px"
+      },
+      {
+        "name": "narrow",
+        "value": "560px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Install Lazel",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Jump to the installer.",
+      "html": "<button class=\"ds-btn-primary\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 6l6 6-6 6M12 18h8\"/></svg>Install Lazel</button>",
+      "css": ".ds-icon {width: 18px; height: 18px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;}  .ds-btn-primary {display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px;border-radius:8px;font-size:1rem;font-weight:600;background-color: var(--ink, #eef2f7); color: var(--ink-on-signal, #121519);} .ds-btn-primary:hover {background-color: var(--signal-hover, #ffbc1f);} .ds-btn-primary {font-family:var(--font-body, \"Barlow\", sans-serif);cursor:pointer;border:none;} .ds-btn-primary:active {transform:translateY(1px)} .ds-btn-primary:focus-visible {outline:2px solid var(--signal, #f2a900);outline-offset:3px}"
+    },
+    {
+      "name": "Read the docs",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Open the documentation.",
+      "html": "<button class=\"ds-btn-secondary\">Read the docs<svg class=\"ds-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14m-6-6 6 6-6 6\"/></svg></button>",
+      "css": ".ds-icon {width: 18px; height: 18px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;} .ds-btn-secondary {display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 48px; padding-inline: 22px; border-radius: var(--radius-control, 8px); font-size: 1rem; font-weight: 600; white-space: nowrap; transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.12s ease;} .ds-btn-secondary {border: 1px solid var(--rule-strong, #39434e); background-color: var(--bg-plate-alt, #262d35); color: var(--ink, #eef2f7);} .ds-btn-secondary:hover {background-color: var(--rule, #303840); border-color: var(--ink-muted, #93a3b8);} .ds-btn-secondary {font-family:var(--font-body, \"Barlow\", sans-serif);cursor:pointer;} .ds-btn-secondary:active {transform:translateY(1px)} .ds-btn-secondary:focus-visible {outline:2px solid var(--signal, #f2a900);outline-offset:3px}"
+    },
+    {
+      "name": "Copy",
+      "kind": "button",
+      "refersTo": "copy",
+      "description": "Copy the selected command.",
+      "html": "<button class=\"ds-copy-btn\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M8 8h13v13H8zM5 16H3V3h13v2\"/></svg>Copy</button>",
+      "css": ".ds-icon {width: 18px; height: 18px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;} .ds-copy-btn {display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding-inline: 16px; border: 1px solid var(--rule-strong, #39434e); border-radius: var(--radius-control, 8px); background-color: var(--bg-plate-alt, #262d35); color: var(--ink, #eef2f7); font-size: 0.9rem; font-weight: 600; white-space: nowrap; transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;} .ds-copy-btn:hover {background-color: var(--signal, #f2a900); border-color: var(--signal, #f2a900); color: var(--ink-on-signal, #121519);} .ds-copy-btn {font-family:var(--font-body, \"Barlow\", sans-serif);cursor:pointer;} .ds-copy-btn:active {transform:translateY(1px)} .ds-copy-btn:focus-visible {outline:2px solid var(--signal, #f2a900);outline-offset:3px}"
+    },
+    {
+      "name": "Section links",
+      "kind": "nav",
+      "refersTo": "navigation",
+      "description": "Navigate the page by topic.",
+      "html": "<nav class=\"ds-main-nav\"><a href=\"#config\">Config</a><a href=\"#install\">Install</a></nav>",
+      "css": ".ds-main-nav a {padding-block: 8px; transition: color 0.16s ease;} .ds-main-nav {display: flex; align-items: center; gap: clamp(16px, 2.2vw, 28px); font-size: 0.96rem; font-weight: 500; color: var(--ink-secondary, #b9c5d4);} .ds-main-nav a:hover {color: var(--ink, #eef2f7); text-decoration: underline;} .ds-main-nav {font-family:var(--font-body, \"Barlow\", sans-serif)} .ds-main-nav a {color:inherit;text-decoration:none} .ds-main-nav a:active {color:var(--ink, #eef2f7)} .ds-main-nav a:focus-visible {outline:2px solid var(--signal, #f2a900);outline-offset:3px}"
+    },
+    {
+      "name": "Run mode",
+      "kind": "input",
+      "refersTo": "run-mode",
+      "description": "Choose which run to inspect.",
+      "html": "<div class=\"ds-tab-group\"><label class=\"ds-tab-pin\"><input type=\"radio\" name=\"mode\" checked>First run</label><label class=\"ds-tab-pin\"><input type=\"radio\" name=\"mode\">Cached run</label></div>",
+      "css": ".ds-tab-pin {position: relative; display: inline-flex; align-items: center; min-height: 34px; padding: 4px 2px; border-bottom: 2px solid transparent; font-size: 0.92rem; font-weight: 600; color: var(--ink-muted, #93a3b8); cursor: pointer; transition: color 0.16s ease, border-color 0.16s ease;} .ds-tab-group {display: flex; align-items: center; gap: 16px;} .ds-tab-pin input {position: absolute; opacity: 0; pointer-events: none;} .ds-tab-pin:hover {color: var(--ink, #eef2f7);} .ds-tab-pin:has(input:checked) {color: var(--signal, #f2a900); border-bottom-color: var(--signal, #f2a900);} .ds-tab-group {font-family:var(--font-body, \"Barlow\", sans-serif)} .ds-tab-pin:active {color:var(--signal, #f2a900)} .ds-tab-pin:has(input:focus-visible) {outline:2px solid var(--signal, #f2a900);outline-offset:3px}"
+    },
+    {
+      "name": "Cache trace",
+      "kind": "custom",
+      "refersTo": "trace",
+      "description": "Show the result of a restored task.",
+      "html": "<div class=\"ds-trace-well\"><samp>lazel: cache hit app:build</samp></div>",
+      "css": ".ds-trace-well {padding: 16px; background-color: var(--bg-well, #0d1015);} .ds-trace-well samp {color:var(--cache-hit, #34d399);font:400 .84rem/1.68 var(--font-mono, \"JetBrains Mono\", monospace)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Machinist routing plate",
+    "overview": "A machinist’s routing plate shows where a part goes next. Lazel gives a build the same treatment. Follow the connections between tasks, then read the command and its output directly below the graph.\n\nA dark bench surrounds lighter panels. Fine seams separate the controls from the work. Commands sit in recessed wells so a developer can distinguish the text to copy from the explanation beside it.",
+    "keyCharacteristics": [
+      "Condensed headings and tabular figures",
+      "Saffron routes and mint cache hits",
+      "Dependency paths paired with terminal output"
+    ],
+    "rules": [
+      {
+        "name": "The Linked Trace Rule",
+        "body": "When the selected run changes, update the graph, command and output together.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do pair each timing with its command and measurement conditions.",
+      "Do preserve a visible focus outline when moving between run modes and operating systems."
+    ],
+    "donts": [
+      "Don't rely on color alone to distinguish a cache hit from a fresh run.",
+      "Don't let a long command widen the page."
+    ]
+  }
+}

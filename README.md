@@ -9,12 +9,12 @@ Lazel (*lazy + Bazel*) is a Rust task runner for mixed-language monorepos. Defin
 
 ## Install
 
-Both installers support x86-64 and ARM64. They download the latest release, verify its SHA-256 checksum, and print PATH instructions when needed.
+Both installers support x86-64 and ARM64. They download the latest release, verify its SHA-256 checksum, and print PATH instructions when needed. You can also fetch the same scripts directly from GitHub (`https://raw.githubusercontent.com/rohan-prasen/lazel/main/script/install.sh` and `https://raw.githubusercontent.com/rohan-prasen/lazel/main/script/install.ps1`).
 
 ### macOS and Linux
 
 ```sh
-curl -LsSf https://raw.githubusercontent.com/rohan-prasen/lazel/main/script/install.sh | bash
+curl -LsSf https://lazel.rohanprasenkedari.dev/install.sh | bash
 ```
 
 Lazel installs to `$HOME/.local/bin`. Add it to your current shell's `PATH` if needed and verify the installation.
@@ -29,7 +29,7 @@ lazel --version
 Run this in PowerShell. The [latest release](https://github.com/rohan-prasen/lazel/releases/latest) must include the Windows ZIP for your architecture and its `.sha256` file.
 
 ```powershell
-powershell -ExecutionPolicy ByPass -c "irm https://raw.githubusercontent.com/rohan-prasen/lazel/main/script/install.ps1 | iex"
+powershell -ExecutionPolicy ByPass -c "irm https://lazel.rohanprasenkedari.dev/install.ps1 | iex"
 ```
 
 Lazel installs to `%USERPROFILE%\.local\bin`. Add it to your current PowerShell session's `PATH` if needed and verify the installation.

@@ -1,0 +1,39 @@
+---
+// Astro adaptation of 21st.dev Animated Beam (#49292). Fixed SVG coordinates
+// let the nodes and normalized pulse paths scale together without observers.
+const { parallel = false } = Astro.props;
+const nodes = parallel
+  ? [['core:build', 80, 115], ['api:build', 280, 49], ['web:build', 280, 181], ['sink:build', 480, 115]] as const
+  : [['generator:build', 138, 115], ['app:build', 422, 115]] as const;
+const edges = parallel ? [[0, 1], [0, 2], [1, 3], [2, 3]] : [[0, 1]];
+---
+<svg class:list={['dag-svg', parallel ? 'diamond' : 'serial']} viewBox="0 0 560 230" role="img"
+  aria-label={parallel ? 'Core feeds API and web in parallel. Both feed sink.' : 'Generator builds before app.'}>
+  {edges.map(([from, to]) => {
+    const [, x, y] = nodes[from];
+    const [, endX, endY] = nodes[to];
+    const mid = (x + endX) / 2;
+    const d = `M${x} ${y} C${mid} ${y} ${mid} ${endY} ${endX} ${endY}`;
+    return (
+      <g fill="none" stroke="currentColor" stroke-width="2">
+        <path d={d} opacity=".55" />
+        {[0.24, 0.16, 0.08].map(length => (
+          <path class="pulse" d={d} pathLength="1" stroke-dasharray={`${length} 2`}
+            style={`--tail:${length};--delay:${from === 0 ? 0 : 0.85}s`} />
+        ))}
+      </g>
+    );
+  })}
+  {nodes.map(([name, x, y]) => {
+    const width = parallel ? 142 : 202;
+    return (
+      <g transform={`translate(${x} ${y})`}>
+        <rect x={-width/2} y="-25" width={width} height="54" rx="9" fill="var(--bg-well)" />
+        <rect x={-width/2} y="-26" width={width} height="50" rx="8" fill="var(--bg-plate-alt)" stroke={parallel && name !== "sink:build" ? "var(--rule-strong)" : "currentColor"} />
+        <circle cx={-width/2 + 15} cy="-1" r="4" fill="currentColor" />
+        <text class="wide" x="8" y="4" text-anchor="middle">{name}</text>
+        <text class="compact" x="8" y="-4" text-anchor="middle">{name.split(':')[0]}<tspan x="8" dy="22">:build</tspan></text>
+      </g>
+    );
+  })}
+</svg>

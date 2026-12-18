@@ -184,3 +184,54 @@ Work began at `d95e4b8`. The Rust 2024 package used Clap for argument parsing an
 - 2026-11-26 — Verified the v0.1.6 version, formatting, strict Clippy, 52 tests, the locked build, the Rust/Python example, and the local installer fixture.
 - 2026-11-26 — Fast-forwarded main to the candidate that passed all four native CI jobs and pushed the v0.1.6 tag.
 - 2026-11-26 — Published v0.1.6 after all six release targets passed their installer checks, verified the published archives against their SHA-256 checksums and architectures, and confirmed a live Apple Silicon install and update from v0.1.5. [Release](https://github.com/rohan-prasen/lazel/releases/tag/v0.1.6) · [Release workflow](https://github.com/rohan-prasen/lazel/actions/runs/45816032437)
+- 2026-12-15 — Recorded the CLI capabilities, supplied identity and assumptions for the Lazel landing page.
+- 2026-12-15 — Recorded the initial Impeccable direction for the landing page in its local session files.
+- 2026-12-15 — Loaded the design comparisons for the landing page and retained the same direction.
+- 2026-12-15 — Opened the local Impeccable design comparison for Lazel.
+- 2026-12-15 — Confirmed the developer audience, Astro stack and code-first default for new showcase pages.
+- 2026-12-15 — Sketched three first-screen layouts for the code-first comparison.
+- 2026-12-15 — Defined the landing page in OpenSpec for SOLO-6 and isolated the Astro package under web/.
+- 2026-12-15 — Installed Astro and locked the web dependencies for reproducible builds.
+- 2026-12-15 — Bundled Hanken Grotesk locally for the alpine layout.
+- 2026-12-15 — Captured the chosen Mountain trails layout, palette and build comparison in the landing page brief.
+- 2026-12-15 — Isolated the website work on the local feat/landing-page branch.
+- 2026-12-15 — Prepared lightweight web versions of both supplied marks and the pixel art valley with embedded source information.
+- 2026-12-15 — Implemented the Astro page, linked documentation, build comparison and two copyable platform installers.
+- 2026-12-15 — Styled the alpine hero, terminal controls, installation commands and responsive navigation.
+- 2026-12-15 — Tuned the mobile panorama and command wrapping and added checks against the documented installers and fixture output.
+- 2026-12-15 — Prevented stale copy notifications across platform changes, checked the exact build trace order and documented site development.
+- 2026-12-15 — Verified the production page at 11 Chromium sizes, including keyboard, clipboard races, fallback behavior and no-script use.
+- 2026-12-15 — Linked installation back to the example build after review and confirmed formatting, Clippy and all 52 local Rust tests passed.
+- 2026-12-15 — Documented the Mountain trails palette, typography, responsive layouts and component previews in DESIGN.md and the Impeccable design sidecar.
+- 2026-12-15 — Normalized the artwork metadata file ending and passed the review of navigation back to the build example.
+- 2026-12-15 — Archived the completed landing page change and synchronized the landing-page specification.
+- 2026-12-15 — Documented the landing page purpose in the synchronized specification.
+- 2026-12-18 — Scrapped the previous Mountain trails design system, surface brief, and review mocks to start a fresh Impeccable landing page redesign.
+- 2026-12-18 — Updated Impeccable globally to the latest release and installed its repository hook manifest.
+- 2026-12-18 — Recorded the Machinist routing plate direction contract and v0.1.6 showcase scope in the Impeccable surface brief.
+- 2026-12-18 — Bundled self-hosted Barlow Semi Condensed, Barlow, and JetBrains Mono WOFF2 fonts and removed the abandoned valley illustration.
+- 2026-12-18 — Removed the unused Hanken Grotesk font package from the web dependencies.
+- 2026-12-18 — Rebuilt the website stylesheet around the Machinist routing plate tokens, self-hosted fonts, responsive specification plates, and accessible interactive states.
+- 2026-12-18 — Expanded the installer component with SHA-256 verification details, PATH guidance, and self-update documentation while preserving the exact documented commands.
+- 2026-12-18 — Rebuilt the Astro landing page with an interactive TOML-and-DAG workbench, annotated configuration ledger, Apple Silicon parallel cache timings, tool comparison matrix, and release roadmap.
+- 2026-12-18 — Aligned trace selectors with attribute-free `<samp>` elements for fixture verification and removed middle-dot punctuation from the installer bar.
+- 2026-12-18 — Resolved mobile first-viewport density and container inset padding across specification plates, updated web documentation, and added regression assertions for the v0.1.6 showcase sections.
+- 2026-12-18 — Tightened the hero specification strip labels so all three capabilities align on a single line across desktop and mobile viewports.
+- 2026-12-18 — Prevented hyphenated CLI flag line breaks, eliminated TOML horizontal clipping in the hero plate, and widened the benchmark command column.
+- 2026-12-18 — Adapted 21st Animated Beam to distinguish the parallel diamond example from the verified two-task traces and clarified the comparison and benchmark scope.
+- 2026-12-18 — Adapted the 21st GooseUI installer switcher with remembered OS selection, exclusive command visibility, and resettable copy feedback.
+- 2026-12-18 — Documented the Machinist routing plate design system and generated Impeccable palette ramps and seven component previews from the Astro styles.
+- 2026-12-18 — Included the font licenses, fixed the concurrency flag and copyable TOML, and added regression checks for both Node and Vite+.
+- 2026-12-18 — Rebalanced all five comparison columns, kept flags intact, and added mobile scroll guidance and routing plate registration marks after visual review.
+- 2026-12-18 — Documented setup for the local pnpm and original npm checkouts and verified platform persistence, clipboard fallback, and the final responsive layouts.
+- 2026-12-18 — Recorded the reviewed routing plate design alongside the landing page after the final Impeccable verdict cleared all four fixes.
+- 2026-12-18 — Installed React, Astro integration, Tailwind, TypeScript and shadcn class utilities in the website package.
+- 2026-12-18 — Configured Astro React islands, Tailwind, TypeScript aliases, and the shadcn UI directory with the shared cn utility.
+- 2026-12-18 — Added both supplied WebGL components and their demos at /demo/, with keyboard replay and the upstream MIT notice.
+- 2026-12-18 — Integrated a saffron scroll transition before the benchmarks and a replayable Lazel glass mark at installation, with lazy loading and reduced motion.
+- 2026-12-18 — Verified shadcn paths, documented setup, and improved the gradient and static logo fallbacks for browsers without WebGL.
+- 2026-12-18 — Applied the approved Unslop pass to the navigation, task graph, typography, benchmark and roadmap, and shortened the homepage reveal to 1.6 screens.
+- 2026-12-18 — Clarified worker and per-task caching choices, simplified release descriptions, and covered mobile navigation parity in the site tests.
+- 2026-12-18 — Aligned design tokens and component examples with the reviewed landing page and recorded reduced-motion behavior.
+- 2026-12-18 — Configured Astro to serve and emit `script/install.sh` and `script/install.ps1` at the site root and added `web/vercel.json` `text/plain` headers.
+- 2026-12-18 — Updated `web/src/Install.astro`, `README.md`, `web/README.md`, and `web/tests/site.test.mjs` to use the hosted `lazel.rohanprasenkedari.dev` installer URLs and verify emitted script parity.
