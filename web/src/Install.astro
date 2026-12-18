@@ -33,7 +33,7 @@ const installers = [
       />
     </div>
 
-    <div class="install-plate">
+    <div class="install-plate" data-reveal="">
       <div class="install-rail">
         <div class="choices" role="group" aria-label="Operating system">
           {installers.map(({ platform }, i) => (
@@ -95,6 +95,8 @@ const installers = [
 </section>
 
 <script>
+  import { EVENTS, emitLazelToast, emitOsChange, type InstallPlatform, type OsChangeDetail } from './lib/experience-events';
+
   // Adapted from GooseUI Install Command (21st.dev #54039).
   const platforms = document.querySelectorAll<HTMLInputElement>('#install input[name="os"]');
   const key = 'lazel.install.platform';
@@ -107,15 +109,37 @@ const installers = [
 
   const status = document.querySelector<HTMLElement>('#install [role="status"]')!;
   let request = 0;
-  document.querySelector('#install .choices')!.addEventListener('change', (event) => {
-    if (!(event.target instanceof HTMLInputElement)) return;
-    try {
-      localStorage.setItem(key, event.target.value);
-    } catch { /* The radio controls also work without storage. */ }
+
+  // Stay in sync when the Workbench Vaul drawer changes the target OS.
+  window.addEventListener(EVENTS.osChange, (event) => {
+    const detail = (event as CustomEvent<OsChangeDetail>).detail;
+    if (!detail || detail.source === 'page') return;
+    for (const radio of platforms) {
+      if (radio.value === detail.platform) radio.checked = true;
+    }
     for (const label of document.querySelectorAll('#install .copy-btn span')) label.textContent = 'Copy';
     request++;
     status.textContent = '';
   });
+
+  document.querySelector('#install .choices')!.addEventListener('change', (event) => {
+    if (!(event.target instanceof HTMLInputElement)) return;
+    const selected = event.target.value as InstallPlatform;
+    try {
+      localStorage.setItem(key, selected);
+    } catch { /* The radio controls also work without storage. */ }
+    for (const label of document.querySelectorAll('#install .copy-btn span')) label.textContent = 'Copy';
+    request++;
+    status.textContent = '';
+    emitOsChange({ platform: selected, source: 'page' });
+    emitLazelToast({
+      kind: 'info',
+      id: 'platform-switch',
+      title: `Installer set to ${selected}`,
+      description: selected === 'Windows' ? 'PowerShell · cmd.exe' : 'Bash · /bin/sh',
+    });
+  });
+
   for (const command of document.querySelectorAll('#install .command')) {
     const button = command.querySelector('button')!;
     const label = button.querySelector('span')!;
@@ -130,6 +154,12 @@ const installers = [
         if (current === request) {
           status.textContent = 'Copied install command to clipboard.';
           label.textContent = 'Copied';
+          emitLazelToast({
+            kind: 'success',
+            id: 'install-copy',
+            title: 'Copied install command',
+            description: code.innerText,
+          });
           setTimeout(() => {
             if (current === request) label.textContent = 'Copy';
           }, 1800);
@@ -138,6 +168,12 @@ const installers = [
         if (current !== request) return;
         window.getSelection()?.selectAllChildren(code);
         status.textContent = 'Clipboard blocked — press Cmd/Ctrl+C to copy the selected command.';
+        emitLazelToast({
+          kind: 'warning',
+          id: 'install-copy',
+          title: 'Clipboard access blocked',
+          description: 'Command selected — press Cmd/Ctrl+C to copy.',
+        });
       }
     });
   }

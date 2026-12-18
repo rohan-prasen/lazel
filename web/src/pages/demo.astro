@@ -2,6 +2,7 @@
 import "@/style.css";
 import Demo from "@/components/scroll-gradient-reveal-demo";
 import GlassDemo from "@/components/liquid-glass-logo-reveal-demo";
+import LenisScroll from "@/components/ui/lenis-scroll";
 ---
 <!doctype html>
 <html lang="en">
@@ -10,11 +11,14 @@ import GlassDemo from "@/components/liquid-glass-logo-reveal-demo";
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
     <title>Scroll gradient and liquid glass demos | Lazel</title>
+    <link rel="icon" href="/light.png" />
+    <link rel="icon" href="/dark.png" media="(prefers-color-scheme: dark)" />
   </head>
   <body>
     <main>
       <Demo client:load />
       <GlassDemo client:visible />
     </main>
+    <LenisScroll client:load trackSections={false} />
   </body>
 </html>

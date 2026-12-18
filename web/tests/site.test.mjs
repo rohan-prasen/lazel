@@ -96,3 +96,13 @@ test("mobile navigation exposes the same destinations as desktop", () => {
   assert.deepEqual(links[1], links[0]);
   assert.match(html, /popovertarget="mobile-nav"/);
 });
+
+test("interactive experience integrates Vaul wrapper, Workbench triggers, TOML copy, and scroll telemetry", () => {
+  const demo = readFileSync(new URL("../dist/demo/index.html", import.meta.url), "utf8");
+  assert.match(html, /data-vaul-drawer-wrapper/);
+  assert.match(html, /data-open-workbench/);
+  assert.match(html, /data-telemetry-readout/);
+  assert.match(html, /data-copy-toml/);
+  assert.match(html, /lazel-experience/i);
+  assert.match(demo, /lenis-scroll/i);
+});
