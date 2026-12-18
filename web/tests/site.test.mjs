@@ -65,3 +65,12 @@ test("homepage reveals are lazy and the original demos remain available", () => 
   assert.match(demo, /reveal the glow/);
   assert.match(demo, /aria-label="Replay 21st.dev reveal"/);
 });
+
+test("mobile navigation exposes the same destinations as desktop", () => {
+  const links = [...html.matchAll(/<nav\b[^>]*>(.*?)<\/nav>/gs)].map(([, body]) =>
+    [...body.matchAll(/href="([^"]+)"/g)].map(([, href]) => href),
+  );
+  assert.ok(links[0].includes("#install"));
+  assert.deepEqual(links[1], links[0]);
+  assert.match(html, /popovertarget="mobile-nav"/);
+});

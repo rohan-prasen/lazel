@@ -230,3 +230,5 @@ Work began at `d95e4b8`. The Rust 2024 package used Clap for argument parsing an
 - 2026-12-18 — Added both supplied WebGL components and their demos at /demo/, with keyboard replay and the upstream MIT notice.
 - 2026-12-18 — Integrated a saffron scroll transition before the benchmarks and a replayable Lazel glass mark at installation, with lazy loading and reduced motion.
 - 2026-12-18 — Verified shadcn paths, documented setup, and improved the gradient and static logo fallbacks for browsers without WebGL.
+- 2026-12-18 — Applied the approved Unslop pass to the navigation, task graph, typography, benchmark and roadmap, and shortened the homepage reveal to 1.6 screens.
+- 2026-12-18 — Clarified worker and per-task caching choices, simplified release descriptions, and covered mobile navigation parity in the site tests.

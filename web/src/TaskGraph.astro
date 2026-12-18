@@ -29,9 +29,10 @@ const edges = parallel ? [[0, 1], [0, 2], [1, 3], [2, 3]] : [[0, 1]];
     return (
       <g transform={`translate(${x} ${y})`}>
         <rect x={-width/2} y="-25" width={width} height="54" rx="9" fill="var(--bg-well)" />
-        <rect x={-width/2} y="-26" width={width} height="50" rx="8" fill="var(--bg-plate-alt)" stroke="currentColor" />
+        <rect x={-width/2} y="-26" width={width} height="50" rx="8" fill="var(--bg-plate-alt)" stroke={parallel && name !== "sink:build" ? "var(--rule-strong)" : "currentColor"} />
         <circle cx={-width/2 + 15} cy="-1" r="4" fill="currentColor" />
-        <text x="8" y="4" text-anchor="middle">{name}</text>
+        <text class="wide" x="8" y="4" text-anchor="middle">{name}</text>
+        <text class="compact" x="8" y="-4" text-anchor="middle">{name.split(':')[0]}<tspan x="8" dy="22">:build</tspan></text>
       </g>
     );
   })}
