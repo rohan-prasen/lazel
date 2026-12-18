@@ -75,6 +75,22 @@ Lazel builds the Rust generator before running the Python build. The compiled Py
 
 Place `lazel.toml` at the workspace root. Lazel uses the nearest config it finds by walking up from the current directory, including across Git boundaries.
 
+### Initialize a starter config
+
+Run `lazel init` to generate a starter `lazel.toml` for the language detected in the target directory (defaulting to the current working directory):
+
+```sh
+lazel init
+lazel init ./services/api
+lazel init --lang ts
+lazel init --force
+```
+
+- `lazel init` inspects only direct entries in the target root directory for Rust (`Cargo.toml`), JavaScript/TypeScript (`package.json`), Python (`pyproject.toml`, `setup.py`, `requirements.txt`), and Go (`go.mod`).
+- For JavaScript/TypeScript, root lockfiles choose the package manager (`pnpm-lock.yaml`, `yarn.lock`, `bun.lock`/`bun.lockb`, defaulting to `npm`). For Python, `uv.lock` and `poetry.lock` prefix commands with `uv run` or `poetry run`.
+- If multiple root languages are detected, pass `--lang <rust|js|python|go|generic>` (aliases `ts`, `javascript`, `typescript`, `node`, and `py` are also accepted). If no supported language is found, Lazel writes a `generic` starter config and prints a notice on stderr.
+- Generated tasks run uncached by default with commented caching hints (`cache`, `inputs`, `outputs`, `env`) and a reminder to add `.lazel/` to `.gitignore` once caching is enabled. `lazel init` writes only `lazel.toml`, refuses to overwrite an existing file without `--force`, and warns on stderr if an ancestor directory already contains a `lazel.toml`.
+
 ```toml
 [projects.generator]
 dir = "generator"

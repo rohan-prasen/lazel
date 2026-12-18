@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Added `lazel init [PATH] [--lang <LANG>] [--force]` to generate a starter
+  `lazel.toml` from root-level Rust, JavaScript/TypeScript, Python, or Go
+  markers (with JS/Python lockfile runner detection and a `generic` fallback),
+  commented caching hints, overwrite protection, and ancestor-config warnings.
+
 ## [0.1.6]
 
 - Select multiple tasks with `lazel run build lint` and narrow the requested

@@ -235,3 +235,22 @@ Work began at `d95e4b8`. The Rust 2024 package used Clap for argument parsing an
 - 2026-12-18 — Aligned design tokens and component examples with the reviewed landing page and recorded reduced-motion behavior.
 - 2026-12-18 — Configured Astro to serve and emit `script/install.sh` and `script/install.ps1` at the site root and added `web/vercel.json` `text/plain` headers.
 - 2026-12-18 — Updated `web/src/Install.astro`, `README.md`, `web/README.md`, and `web/tests/site.test.mjs` to use the hosted `lazel.rohanprasenkedari.dev` installer URLs and verify emitted script parity.
+- 2026-12-18 — Scaffolded the OpenSpec change for the `lazel init` workspace initialization command.
+- 2026-12-18 — Wrote the OpenSpec proposal for `lazel init` covering root language detection, boilerplate generation, and overwrite safety.
+- 2026-12-18 — Specified `workspace-init` behavior for target resolution, root language and lockfile detection, starter TOML generation, and overwrite protection.
+- 2026-12-18 — Documented the `lazel init` technical design covering Clap ValueEnum parsing, root metadata detection, shared identifier validation, and atomic file writes.
+- 2026-12-18 — Added the OpenSpec implementation checklist and verification tasks for `lazel init`.
+- 2026-12-18 — Exposed `workspace::valid_name`, exported `commands::init`, and started wiring the `lazel init` CLI subcommand.
+- 2026-12-18 — Wired the `Commands::Init` subcommand and dispatch in `src/main.rs`.
+- 2026-12-18 — Verified `lazel init --help` and completed OpenSpec task 1.1.
+- 2026-12-18 — Implemented root-only language and lockfile detection, project-name sanitization, and unit tests for `lazel init`.
+- 2026-12-18 — Verified the 8 detection and naming unit tests and completed OpenSpec task 2.1.
+- 2026-12-18 — Implemented cross-platform TOML boilerplate rendering for all supported templates and added `Workspace::load` validation unit tests.
+- 2026-12-18 — Verified all template rendering and validation unit tests and completed OpenSpec task 2.2.
+- 2026-12-18 — Implemented target resolution, exclusive and atomic `--force` writes, ancestor `lazel.toml` warnings, and summary output in `src/commands/init.rs`.
+- 2026-12-18 — Verified strict Clippy and unit tests for `lazel init` and completed OpenSpec task 3.1.
+- 2026-12-18 — Added cross-platform CLI integration tests for `lazel init` in `tests/init.rs`.
+- 2026-12-18 — Verified all 10 `lazel init` CLI integration tests and completed OpenSpec task 3.2.
+- 2026-12-18 — Documented `lazel init` usage, flags, language and lockfile detection, and safety behavior in `README.md` and `CHANGELOG.md`.
+- 2026-12-18 — Completed OpenSpec task 4.1 and formatted the `lazel init` implementation and tests with `cargo fmt`.
+- 2026-12-18 — Passed formatting, strict Clippy, all 71 local tests, the locked build, and the Rust/Python example verifier on macOS, completing OpenSpec task 4.2 for `add-init-command`.
