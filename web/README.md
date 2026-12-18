@@ -16,7 +16,7 @@ node --test tests/site.test.mjs
 pnpm run preview
 ```
 
-Serve `dist/` at the root of a static host. The site needs no backend. The light and dark PNGs are small exports of the supplied Lazel marks, and self-hosted WOFF2 fonts live under `public/fonts/`.
+Serve `dist/` at the root of a static host. The site needs no backend. The light and dark PNGs are small exports of the supplied Lazel marks, and self-hosted WOFF2 fonts live under `public/fonts/`. The Astro config copies `../script/install.sh` and `../script/install.ps1` into `dist/` at build time (and serves them at `/install.sh` and `/install.ps1` in dev), and `vercel.json` serves both with `Content-Type: text/plain; charset=utf-8`. When deploying from `web/` on Vercel, keep "Include source files outside of the Root Directory in the Build Step" enabled.
 
 The task graph adapts [Animated Beam](https://21st.dev/@connor_b10a638f/components/honest-animated-beam) to fixed SVG coordinates. The platform control adapts [GooseUI Install Command](https://21st.dev/@goosen-x/components/gooseui-install-command) with native radios and optional local storage. Both render directly in Astro.
 

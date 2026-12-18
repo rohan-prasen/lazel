@@ -8,8 +8,30 @@ test("both installers match the documented commands", () => {
   const readme = readFileSync(new URL("../../README.md", import.meta.url), "utf8");
   const commands = readme.match(/^(?:curl |powershell ).+$/gm);
   assert.equal(commands.length, 2);
+  assert.ok(commands[0].includes("https://lazel.rohanprasenkedari.dev/install.sh"));
+  assert.ok(commands[1].includes("https://lazel.rohanprasenkedari.dev/install.ps1"));
   for (const command of commands) {
     assert.ok(html.includes(`<code>${command.replaceAll('"', "&quot;")}</code>`));
+  }
+});
+
+test("hosted installer scripts are emitted verbatim with plain-text Vercel headers", () => {
+  const vercel = JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8"));
+  for (const name of ["install.sh", "install.ps1"]) {
+    const source = readFileSync(new URL(`../../script/${name}`, import.meta.url));
+    const built = readFileSync(new URL(`../dist/${name}`, import.meta.url));
+    assert.deepEqual(built, source, `expected dist/${name} to match script/${name}`);
+    if (name === "install.sh") {
+      assert.equal(built.includes(0x0d), false, "expected dist/install.sh to use LF line endings");
+    }
+    const rule = vercel.headers.find((entry) => entry.source === `/${name}`);
+    assert.ok(rule, `expected Vercel header rule for /${name}`);
+    assert.ok(
+      rule.headers.some(
+        (header) => header.key === "Content-Type" && header.value === "text/plain; charset=utf-8",
+      ),
+      `expected text/plain Content-Type header for /${name}`,
+    );
   }
 });
 
