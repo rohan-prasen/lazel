@@ -1,0 +1,25 @@
+# Lazel workspace configuration (https://github.com/rohan-prasen/lazel)
+# Tasks run uncached by default with your inherited environment.
+# When enabling `cache = true` on a task, add `.lazel/` to `.gitignore`.
+
+[projects.lazel]
+dir = "."
+
+[projects.lazel.tasks.build]
+command = "cargo build"
+# cache = true
+# inputs = ["Cargo.toml", "Cargo.lock", "src/**/*.rs"]
+# outputs = ["target/debug"]
+# env = ["HOME", "CARGO_HOME", "RUSTUP_HOME", "RUSTUP_TOOLCHAIN"]
+
+[projects.lazel.tasks.test]
+command = "cargo test"
+# cache = true
+# inputs = ["Cargo.toml", "Cargo.lock", "src/**/*.rs", "tests/**/*.rs"]
+# env = ["HOME", "CARGO_HOME", "RUSTUP_HOME", "RUSTUP_TOOLCHAIN"]
+
+[projects.lazel.tasks.lint]
+command = "cargo clippy --all-targets"
+# cache = true
+# inputs = ["Cargo.toml", "Cargo.lock", "src/**/*.rs", "tests/**/*.rs"]
+# env = ["HOME", "CARGO_HOME", "RUSTUP_HOME", "RUSTUP_TOOLCHAIN"]
