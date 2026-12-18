@@ -142,7 +142,7 @@
       "rule": {
         "role": "neutral",
         "displayName": "Rule",
-        "canonical": "#2d3745",
+        "canonical": "#303840",
         "tonalRamp": [
           "oklch(15% 0.0094 256.8)",
           "oklch(26% 0.0164 256.8)",
@@ -157,7 +157,7 @@
       "rule-strong": {
         "role": "neutral",
         "displayName": "Rule strong",
-        "canonical": "#435064",
+        "canonical": "#39434e",
         "tonalRamp": [
           "oklch(15% 0.0124 258.9)",
           "oklch(26% 0.0215 258.9)",
@@ -313,7 +313,7 @@
       "refersTo": "button-primary",
       "description": "Jump to the installer.",
       "html": "<button class=\"ds-btn-primary\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 6l6 6-6 6M12 18h8\"/></svg>Install Lazel</button>",
-      "css": ".ds-icon {width: 1.125em; height: 1.125em; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round;}  .ds-btn-primary {display:inline-flex;align-items:center;gap:9px;min-height:48px;padding:0 22px;border-radius:8px;font-size:1rem;font-weight:600;background-color: var(--signal, #f2a900); color: var(--ink-on-signal, #121519); box-shadow: var(--shadow-action, 0 8px 20px rgba(7, 10, 14, 0.42));} .ds-btn-primary:hover {background-color: var(--signal-hover, #ffbc1f);} .ds-btn-primary {font-family:var(--font-body, \"Barlow\", sans-serif);cursor:pointer;border:none;} .ds-btn-primary:active {transform:translateY(1px)} .ds-btn-primary:focus-visible {outline:2px solid var(--signal, #f2a900);outline-offset:3px}"
+      "css": ".ds-icon {width: 18px; height: 18px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;}  .ds-btn-primary {display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px;border-radius:8px;font-size:1rem;font-weight:600;background-color: var(--ink, #eef2f7); color: var(--ink-on-signal, #121519);} .ds-btn-primary:hover {background-color: var(--signal-hover, #ffbc1f);} .ds-btn-primary {font-family:var(--font-body, \"Barlow\", sans-serif);cursor:pointer;border:none;} .ds-btn-primary:active {transform:translateY(1px)} .ds-btn-primary:focus-visible {outline:2px solid var(--signal, #f2a900);outline-offset:3px}"
     },
     {
       "name": "Read the docs",
@@ -321,7 +321,7 @@
       "refersTo": "button-secondary",
       "description": "Open the documentation.",
       "html": "<button class=\"ds-btn-secondary\">Read the docs<svg class=\"ds-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14m-6-6 6 6-6 6\"/></svg></button>",
-      "css": ".ds-icon {width: 1.125em; height: 1.125em; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round;} .ds-btn-secondary {display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 48px; padding-inline: 22px; border-radius: var(--radius-control, 8px); font-size: 1rem; font-weight: 600; white-space: nowrap; transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.12s ease;} .ds-btn-secondary {border: 1px solid var(--rule-strong, #435064); background-color: var(--bg-plate-alt, #262d35); color: var(--ink, #eef2f7);} .ds-btn-secondary:hover {background-color: var(--rule, #2d3745); border-color: var(--ink-muted, #93a3b8);} .ds-btn-secondary {font-family:var(--font-body, \"Barlow\", sans-serif);cursor:pointer;} .ds-btn-secondary:active {transform:translateY(1px)} .ds-btn-secondary:focus-visible {outline:2px solid var(--signal, #f2a900);outline-offset:3px}"
+      "css": ".ds-icon {width: 18px; height: 18px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;} .ds-btn-secondary {display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 48px; padding-inline: 22px; border-radius: var(--radius-control, 8px); font-size: 1rem; font-weight: 600; white-space: nowrap; transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.12s ease;} .ds-btn-secondary {border: 1px solid var(--rule-strong, #39434e); background-color: var(--bg-plate-alt, #262d35); color: var(--ink, #eef2f7);} .ds-btn-secondary:hover {background-color: var(--rule, #303840); border-color: var(--ink-muted, #93a3b8);} .ds-btn-secondary {font-family:var(--font-body, \"Barlow\", sans-serif);cursor:pointer;} .ds-btn-secondary:active {transform:translateY(1px)} .ds-btn-secondary:focus-visible {outline:2px solid var(--signal, #f2a900);outline-offset:3px}"
     },
     {
       "name": "Copy",
@@ -329,7 +329,7 @@
       "refersTo": "copy",
       "description": "Copy the selected command.",
       "html": "<button class=\"ds-copy-btn\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M8 8h13v13H8zM5 16H3V3h13v2\"/></svg>Copy</button>",
-      "css": ".ds-icon {width: 1.125em; height: 1.125em; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round;} .ds-copy-btn {display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding-inline: 16px; border: 1px solid var(--rule-strong, #435064); border-radius: var(--radius-control, 8px); background-color: var(--bg-plate-alt, #262d35); color: var(--ink, #eef2f7); font-size: 0.9rem; font-weight: 600; white-space: nowrap; transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;} .ds-copy-btn:hover {background-color: var(--signal, #f2a900); border-color: var(--signal, #f2a900); color: var(--ink-on-signal, #121519);} .ds-copy-btn {font-family:var(--font-body, \"Barlow\", sans-serif);cursor:pointer;} .ds-copy-btn:active {transform:translateY(1px)} .ds-copy-btn:focus-visible {outline:2px solid var(--signal, #f2a900);outline-offset:3px}"
+      "css": ".ds-icon {width: 18px; height: 18px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;} .ds-copy-btn {display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding-inline: 16px; border: 1px solid var(--rule-strong, #39434e); border-radius: var(--radius-control, 8px); background-color: var(--bg-plate-alt, #262d35); color: var(--ink, #eef2f7); font-size: 0.9rem; font-weight: 600; white-space: nowrap; transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;} .ds-copy-btn:hover {background-color: var(--signal, #f2a900); border-color: var(--signal, #f2a900); color: var(--ink-on-signal, #121519);} .ds-copy-btn {font-family:var(--font-body, \"Barlow\", sans-serif);cursor:pointer;} .ds-copy-btn:active {transform:translateY(1px)} .ds-copy-btn:focus-visible {outline:2px solid var(--signal, #f2a900);outline-offset:3px}"
     },
     {
       "name": "Section links",
@@ -353,15 +353,7 @@
       "refersTo": "trace",
       "description": "Show the result of a restored task.",
       "html": "<div class=\"ds-trace-well\"><samp>lazel: cache hit app:build</samp></div>",
-      "css": ".ds-trace-well {padding: 14px 18px 16px; background-color: var(--bg-well, #0d1015);} .ds-trace-well samp {color:var(--cache-hit, #34d399);font:400 .84rem/1.68 var(--font-mono, \"JetBrains Mono\", monospace)}"
-    },
-    {
-      "name": "Planned milestone",
-      "kind": "chip",
-      "refersTo": "planned",
-      "description": "Identify work still on the roadmap.",
-      "html": "<span class=\"ds-state-pill ds-state-planned\">Planned</span>",
-      "css": ".ds-state-pill {display: inline-flex; align-items: center; padding: 3px 10px; border-radius: var(--radius-pill, 999px); font-size: 0.78rem; font-weight: 600;} .ds-state-planned {background-color: var(--bg-well, #0d1015); color: var(--ink-secondary, #b9c5d4); border: 1px solid var(--rule-strong, #435064);} .ds-state-pill {font-family:var(--font-body, \"Barlow\", sans-serif)}"
+      "css": ".ds-trace-well {padding: 16px; background-color: var(--bg-well, #0d1015);} .ds-trace-well samp {color:var(--cache-hit, #34d399);font:400 .84rem/1.68 var(--font-mono, \"JetBrains Mono\", monospace)}"
     }
   ],
   "narrative": {
@@ -369,7 +361,7 @@
     "overview": "A machinist’s routing plate shows where a part goes next. Lazel gives a build the same treatment. Follow the connections between tasks, then read the command and its output directly below the graph.\n\nA dark bench surrounds lighter panels. Fine seams separate the controls from the work. Commands sit in recessed wells so a developer can distinguish the text to copy from the explanation beside it.",
     "keyCharacteristics": [
       "Condensed headings and tabular figures",
-      "Saffron controls and mint cache hits",
+      "Saffron routes and mint cache hits",
       "Dependency paths paired with terminal output"
     ],
     "rules": [
