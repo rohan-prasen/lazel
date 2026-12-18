@@ -254,3 +254,4 @@ Work began at `d95e4b8`. The Rust 2024 package used Clap for argument parsing an
 - 2026-12-18 — Documented `lazel init` usage, flags, language and lockfile detection, and safety behavior in `README.md` and `CHANGELOG.md`.
 - 2026-12-18 — Completed OpenSpec task 4.1 and formatted the `lazel init` implementation and tests with `cargo fmt`.
 - 2026-12-18 — Passed formatting, strict Clippy, all 71 local tests, the locked build, and the Rust/Python example verifier on macOS, completing OpenSpec task 4.2 for `add-init-command`.
+- 2026-12-18 — Bumped `Cargo.toml`, `Cargo.lock`, and `CHANGELOG.md` to `0.1.7` to prepare the `v0.1.7` release candidate.
