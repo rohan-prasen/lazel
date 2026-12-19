@@ -107,8 +107,10 @@ depends_on = ["generator:build"]
 ```
 
 - `dir` is a path relative to the workspace root, such as `app` or `.`. It must resolve to an existing directory inside the workspace.
+- `[projects.<name>].depends_on` is an optional list of project names in the same workspace. Lazel validates the project graph independently for missing projects, self-dependencies, and cycles.
+- `[workspace].inputs` is an optional list of workspace-relative globs for shared root inputs (such as lockfiles or toolchain configs). Changes to these files or `lazel.toml` affect all projects in `--affected` runs and invalidate cacheable task fingerprints.
 - `command` is a nonblank shell command run from the project directory. Use `/bin/sh` syntax on macOS and Linux and `cmd.exe` syntax on Windows. Recipes run with your privileges. Run tasks only from workspace configurations you trust.
-- `depends_on` is an optional list of `project:task` identifiers. Project and task names start with a lowercase ASCII letter and can also contain digits, hyphens, and underscores.
+- Task `depends_on` is an optional list of `^task` (expands across project dependencies, traversing intermediary projects that lack `task`), `project:task`, or bare `task` (same-project shorthand) identifiers. Project and task names start with a lowercase ASCII letter and can also contain digits, hyphens, and underscores.
 
 ### Select tasks and run them in parallel
 
@@ -117,7 +119,14 @@ Run a task with `lazel run <project>:<task>`, or use bare names to select matchi
 ```sh
 lazel run build lint
 lazel run build lint --filter "app-*" --concurrency 2
+lazel run --affected build
+lazel run --affected --base origin/main --head HEAD --dry=json build
+lazel run --graph=plan.dot build
 ```
+
+- `--affected` inspects Git changes (`HEAD` vs working tree and untracked files by default, or `--base <REF>` with optional `--head <REF>`), maps changed files (including renames and deletions) to owning projects and `[workspace].inputs`, expands to reverse dependents, intersects with `--filter`, and pulls in all task prerequisites. When Git history or refs cannot be resolved, Lazel warns on stderr and conservatively selects all projects. Zero affected tasks exits `0`.
+- `--dry[=text|json]` prints the resolved plan (tasks, dependencies, and selection reasons) to stdout without launching recipes. `--graph[=PATH]` exports the same plan as Graphviz DOT to stdout or a file without running commands.
+- Every normal run prints a concise summary on stderr with per-task durations, cache outcomes, and counts (including on failures and cancellations) without logging environment secrets.
 
 Lazel validates the whole workspace first and processes each selected task and shared prerequisite once. The default is one job, with prerequisites visited in declaration order and standard streams inherited. With more jobs, successful recipes and verified cache restores release dependent tasks as slots become available. Uncached recipes inherit the caller's environment.
 
@@ -141,6 +150,7 @@ env = ["RUST_TOOLCHAIN_VERSION"]
 - `inputs` is a nonempty list of project-relative file globs. Use `/` as the separator. Lazel skips its cache, Git metadata, and the task's own outputs. Declare generated inputs after their producing task in `depends_on`, and include files such as lockfiles that can change the result.
 - `outputs` lists literal files or directories the task owns. A cache hit can replace an entire declared directory, including stale files inside it. Use a dedicated output directory for each task. Omit `outputs` for checks that produce no files.
 - `env` lists environment variables the command can read and Lazel hashes. Lazel also passes and hashes `PATH` and, on Windows, `SystemRoot` and `PATHEXT` when set. Supply toolchain versions through declared environment variables or input files. Keep tasks that depend on undeclared machine or network state uncached.
+- `capture_logs` defaults to `true` for cacheable noninteractive tasks, capturing up to 1 MiB per stream (stdout/stderr) into the verified cache entry and replaying it on cache hits. Set `capture_logs = false` for tasks that emit sensitive logs.
 
 Lazel stores successful results under `.lazel/cache/` in the workspace root. Add `.lazel/` to the workspace's Git ignore rules. Cache hits, misses, and bypasses appear on stderr. On a hit, Lazel restores the files and skips the recipe. Add `--no-cache` to a run to execute all selected recipes with the inherited environment and bypass cached results.
 

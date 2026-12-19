@@ -1,5 +1,17 @@
 # Changelog
 
+## [Unreleased]
+
+- Added explicit project dependencies (`[projects.<name>].depends_on`) with
+  separate project-graph validation, `^task` dependency expansion across
+  intermediary projects, same-project bare `task` shorthand, and shared root
+  `[workspace].inputs`.
+- Added `--affected` with `--base <REF>` and `--head <REF>` overrides, rename
+  and deletion handling, reverse-dependent expansion, and conservative fallback.
+- Added `--dry[=text|json]` and `--graph[=PATH]` plan inspection, stderr run
+  summaries (including on failures and cancellations), and bounded stdout/stderr
+  cache replay with `capture_logs = false` opt-out.
+
 ## [0.1.7]
 
 - Added `lazel init [PATH] [--lang <LANG>] [--force]` to generate a starter

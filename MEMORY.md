@@ -255,3 +255,19 @@ Work began at `d95e4b8`. The Rust 2024 package used Clap for argument parsing an
 - 2026-12-18 — Completed OpenSpec task 4.1 and formatted the `lazel init` implementation and tests with `cargo fmt`.
 - 2026-12-18 — Passed formatting, strict Clippy, all 71 local tests, the locked build, and the Rust/Python example verifier on macOS, completing OpenSpec task 4.2 for `add-init-command`.
 - 2026-12-18 — Bumped `Cargo.toml`, `Cargo.lock`, and `CHANGELOG.md` to `0.1.7` to prepare the `v0.1.7` release candidate.
+- 2026-12-19 — Created the OpenSpec change (`add-project-graph-affected-and-inspection`) with proposal, spec, design, and tasks for Milestone 3.
+- 2026-12-19 — Added `serde_json` as a direct dependency in `Cargo.toml` (already locked via `ureq`) for `--dry=json` output.
+- 2026-12-19 — Added shared glob validation, `capture_logs` config, and `[workspace].inputs` hashing (`lazel-task-v2`) to `src/cache.rs`.
+- 2026-12-19 — Added project dependency graph validation, `^task` and same-project `depends_on` expansion, `[workspace].inputs`, and plan selection reasons to `src/workspace.rs`.
+- 2026-12-19 — Implemented Git-based `--affected` change detection, path-to-project mapping, reverse-dependent expansion, and conservative fallback in `src/affected.rs`.
+- 2026-12-19 — Added `--dry[=text|json]`, `--graph[=PATH]`, `--affected`, `--base`, and `--head` CLI wiring and inspection renderer in `src/main.rs` and `src/commands/run/inspect.rs`.
+- 2026-12-19 — Added SHA-256 verified bounded log storage (`VERSION = 2`) to `src/cache/store.rs` and required `=` on `--graph` in `src/main.rs`.
+- 2026-12-19 — Wired `--affected`, `--dry`, `--graph`, bounded log capture and cache replay, and the stderr run summary into `src/commands/run.rs` and `src/commands/run/streams.rs`.
+- 2026-12-19 — Updated unit test call sites in `tests/unit/workspace.rs` and `tests/unit/cache.rs` for the new `plan` and `fingerprint` signatures.
+- 2026-12-19 — Updated `Cargo.lock` offline for direct `serde_json` usage and fixed the `add_reason` helper lifetime in `src/workspace.rs`.
+- 2026-12-19 — Updated `Workspace::plan` call sites in `tests/unit/init.rs` for the new `affected` parameter.
+- 2026-12-19 — Added unit and integration tests for project graph validation, `^task` expansion, `[workspace].inputs`, `--affected`, `--dry=json`, `--graph`, run summaries, and cached log replay.
+- 2026-12-19 — Documented project dependencies, `^task`, `[workspace].inputs`, `--affected`, `--dry`, `--graph`, run summaries, and `capture_logs` in `README.md` and `CHANGELOG.md`.
+- 2026-12-19 — Updated `examples/mixed-language/verify.sh` to verify the new `lazel: summary` line alongside cache hit/miss events.
+- 2026-12-19 — Passed `cargo fmt --check`, strict Clippy, all 78 locked tests, `cargo build --locked`, and `examples/mixed-language/verify.sh` on macOS, completing Milestone 3 (`add-project-graph-affected-and-inspection`).
+- 2026-12-19 — Added regression tests for tampered cached logs, `--dry` text output with `--affected --filter`, and secret redaction in `--dry=json`.
