@@ -1,6 +1,6 @@
 "use client";
 
-import Lenis from "lenis";
+import type Lenis from "lenis";
 import { useEffect } from "react";
 
 import { EVENTS } from "@/lib/experience-events";
@@ -8,10 +8,6 @@ import { EVENTS } from "@/lib/experience-events";
 const TRACKED_SECTION_IDS = ["hero-thesis", "config", "scheduler", "compare", "roadmap", "install"];
 
 const SCROLL_OFFSET = -72;
-
-function easeOutExpo(t: number): number {
-  return t >= 1 ? 1 : 1 - Math.pow(2, -10 * t);
-}
 
 export interface LenisScrollProps {
   /** Enable active section tracking & masthead progress updates. */
@@ -22,14 +18,36 @@ export function LenisScroll({ trackSections = true }: LenisScrollProps) {
   useEffect(() => {
     const root = document.documentElement;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const finePointer = window.matchMedia("(pointer: fine)");
 
+    let disposed = false;
     let lenis: Lenis | null = null;
+    let drawerOpen = false;
     let activeSectionId = "hero-thesis";
+    let idleHandle: number | null = null;
+    let progressRaf: number | null = null;
 
-    const updateProgressAndHeader = (scrollY: number, limit: number) => {
+    const persistScrollY = () => {
+      try {
+        sessionStorage.setItem("lazel.scroll.y", String(Math.round(window.scrollY)));
+      } catch {
+        /* Storage optional in private browsing */
+      }
+    };
+
+    const updateProgressAndHeader = () => {
+      progressRaf = null;
+      const scrollY = window.scrollY;
+      const limit = root.scrollHeight - window.innerHeight;
       const progress = limit > 0 ? Math.min(1, Math.max(0, scrollY / limit)) : 0;
       root.style.setProperty("--scroll-progress", progress.toFixed(4));
       root.dataset.scrolled = scrollY > 18 ? "true" : "false";
+      persistScrollY();
+    };
+
+    const scheduleProgressSync = () => {
+      if (progressRaf !== null) return;
+      progressRaf = window.requestAnimationFrame(updateProgressAndHeader);
     };
 
     const setActiveSection = (sectionId: string) => {
@@ -50,7 +68,6 @@ export function LenisScroll({ trackSections = true }: LenisScrollProps) {
       }
     };
 
-    // Track active section cleanly via IntersectionObserver (no window scroll listener).
     let sectionObserver: IntersectionObserver | null = null;
     if (trackSections && typeof IntersectionObserver !== "undefined") {
       const visibleMap = new Map<string, number>();
@@ -81,31 +98,69 @@ export function LenisScroll({ trackSections = true }: LenisScrollProps) {
       }
     }
 
-    const startLenis = () => {
-      if (reducedMotion.matches || lenis) return;
-      lenis = new Lenis({
-        lerp: 0.085,
-        wheelMultiplier: 0.95,
-        touchMultiplier: 1.15,
-        smoothWheel: true,
-        autoRaf: true,
-      });
-
-      lenis.on("scroll", (instance) => {
-        updateProgressAndHeader(instance.scroll, instance.limit);
-      });
+    const cancelPendingInit = () => {
+      if (idleHandle === null) return;
+      if (typeof window.cancelIdleCallback === "function") {
+        window.cancelIdleCallback(idleHandle);
+      } else {
+        window.clearTimeout(idleHandle);
+      }
+      idleHandle = null;
     };
 
     const stopLenis = () => {
+      cancelPendingInit();
       if (!lenis) return;
       lenis.destroy();
       lenis = null;
     };
 
+    const mountLenis = async () => {
+      if (disposed || lenis || reducedMotion.matches || !finePointer.matches) return;
+      try {
+        const { default: LenisCtor } = await import("lenis");
+        if (disposed || lenis || reducedMotion.matches || !finePointer.matches) return;
+
+        // Matches gyotaku.app's steady Lenis damping (lerp: 0.12, stopInertiaOnNavigate).
+        const instance = new LenisCtor({
+          lerp: 0.12,
+          wheelMultiplier: 1,
+          smoothWheel: true,
+          syncTouch: false,
+          autoRaf: true,
+          stopInertiaOnNavigate: true,
+        });
+
+        lenis = instance;
+        if (drawerOpen) instance.stop();
+      } catch {
+        // Native browser scroll remains active when optional smoothing cannot load.
+      }
+    };
+
+    const scheduleLenisInit = () => {
+      if (disposed || lenis || reducedMotion.matches || !finePointer.matches) return;
+      cancelPendingInit();
+      if (typeof window.requestIdleCallback === "function") {
+        idleHandle = window.requestIdleCallback(
+          () => {
+            idleHandle = null;
+            void mountLenis();
+          },
+          { timeout: 1200 },
+        );
+      } else {
+        idleHandle = window.setTimeout(() => {
+          idleHandle = null;
+          void mountLenis();
+        }, 250);
+      }
+    };
+
     const scrollToTarget = (selector: string) => {
       if (selector === "top") {
         if (lenis && !reducedMotion.matches) {
-          lenis.scrollTo(0, { duration: 1.15, easing: easeOutExpo });
+          lenis.scrollTo(0, { lock: false });
         } else {
           window.scrollTo({ top: 0, behavior: reducedMotion.matches ? "auto" : "smooth" });
         }
@@ -118,8 +173,7 @@ export function LenisScroll({ trackSections = true }: LenisScrollProps) {
       if (lenis && !reducedMotion.matches) {
         lenis.scrollTo(targetEl, {
           offset: SCROLL_OFFSET,
-          duration: 1.05,
-          easing: easeOutExpo,
+          lock: false,
         });
       } else {
         const top = targetEl.getBoundingClientRect().top + window.scrollY + SCROLL_OFFSET;
@@ -161,40 +215,52 @@ export function LenisScroll({ trackSections = true }: LenisScrollProps) {
     };
 
     const onDrawerState = (event: Event) => {
-      const open = (event as CustomEvent<{ open: boolean }>).detail?.open;
+      drawerOpen = Boolean((event as CustomEvent<{ open: boolean }>).detail?.open);
       if (!lenis) return;
-      if (open) {
+      if (drawerOpen) {
         lenis.stop();
       } else {
         lenis.start();
       }
     };
 
-    const onMotionChange = () => {
-      if (reducedMotion.matches) {
+    const onEnvironmentChange = () => {
+      if (reducedMotion.matches || !finePointer.matches) {
         stopLenis();
       } else {
-        startLenis();
+        scheduleLenisInit();
       }
     };
 
-    startLenis();
-    const initialLimit = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-    updateProgressAndHeader(window.scrollY, initialLimit);
+    updateProgressAndHeader();
+    scheduleLenisInit();
+
+    window.addEventListener("scroll", scheduleProgressSync, { passive: true });
+    window.addEventListener("resize", scheduleProgressSync, { passive: true });
+    window.addEventListener("pagehide", persistScrollY);
+    window.addEventListener("beforeunload", persistScrollY);
     setActiveSection("hero-thesis");
 
     document.addEventListener("click", onAnchorClick);
     window.addEventListener(EVENTS.scrollTo, onCustomScrollTo);
     window.addEventListener(EVENTS.drawerState, onDrawerState);
-    reducedMotion.addEventListener("change", onMotionChange);
+    reducedMotion.addEventListener("change", onEnvironmentChange);
+    finePointer.addEventListener("change", onEnvironmentChange);
 
     return () => {
+      disposed = true;
       stopLenis();
+      if (progressRaf !== null) window.cancelAnimationFrame(progressRaf);
+      window.removeEventListener("scroll", scheduleProgressSync);
+      window.removeEventListener("resize", scheduleProgressSync);
+      window.removeEventListener("pagehide", persistScrollY);
+      window.removeEventListener("beforeunload", persistScrollY);
       sectionObserver?.disconnect();
       document.removeEventListener("click", onAnchorClick);
       window.removeEventListener(EVENTS.scrollTo, onCustomScrollTo);
       window.removeEventListener(EVENTS.drawerState, onDrawerState);
-      reducedMotion.removeEventListener("change", onMotionChange);
+      reducedMotion.removeEventListener("change", onEnvironmentChange);
+      finePointer.removeEventListener("change", onEnvironmentChange);
     };
   }, [trackSections]);
 

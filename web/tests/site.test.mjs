@@ -1,5 +1,5 @@
 import { strict as assert } from "node:assert";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 const { test } = process.env.VITEST ? await import("vite-plus/test") : await import("node:test");
 
 const html = readFileSync(new URL("../dist/index.html", import.meta.url), "utf8");
@@ -53,15 +53,21 @@ test("the demo matches cold and warm output from the mixed-language verifier", (
   assert.deepEqual(traces, expected);
 });
 
-test("the comprehensive landing page documents caching, parallelism, self-update, releases, and roadmap", () => {
+test("the landing page documents v0.1.7/v0.1.8 features, caching, parallelism, comparison, and roadmap", () => {
   for (const snippet of [
     "lazel.toml",
+    "lazel init",
+    "--affected",
+    "--dry",
+    "--graph",
+    "^build",
     "--concurrency 2",
     "--filter",
     "323.5 ms",
     "206.0 ms",
     "6.6 ms",
     "lazel update",
+    "GNU Make",
     "Turborepo",
     "Bazel",
     "PLAN.md",
@@ -74,18 +80,42 @@ test("example commands use supported flags and TOML annotations stay out of copi
   assert.doesNotMatch(html, /lazel run [^<]* -j\b/);
   const [, sample] = html.match(/<pre class="annotated-toml"[^>]*><code>(.*?)<\/code>/s);
   const toml = sample.replace(/<[^>]+>/g, "");
-  assert.match(toml, /^\s*\[projects.generator\]/);
+  assert.match(toml, /^\s*\[workspace\]/);
+  assert.match(toml, /\[projects\.generator\]/);
   assert.doesNotMatch(toml, /^\s*\d/m);
 });
 
-test("homepage reveals are lazy and the original demos remain available", () => {
-  const demo = readFileSync(new URL("../dist/demo/index.html", import.meta.url), "utf8");
-  const reveal = html.indexOf('aria-label="Parallel build example"');
-  assert.ok(reveal > html.indexOf('id="config"') && reveal < html.indexOf('id="scheduler"'));
-  assert.match(html, /aria-label="Replay Lazel logo reveal"/);
-  assert.equal(html.match(/client="visible"/g)?.length, 2);
-  assert.match(demo, /reveal the glow/);
-  assert.match(demo, /aria-label="Replay 21st.dev reveal"/);
+test("abandoned WebGL demos are removed from the built output", () => {
+  assert.equal(existsSync(new URL("../dist/demo/index.html", import.meta.url)), false);
+  assert.doesNotMatch(html, /honey-ember|scroll-gradient-reveal|liquid-glass-logo/i);
+});
+
+test("centered hero links to setup and GitHub before the interactive showcase", () => {
+  const hero = html.match(/<section id="hero-thesis".*?<\/section>/s)?.[0] ?? "";
+  assert.match(hero, /hero-horizon/);
+  assert.match(hero.replace(/<[^>]+>/g, ""), /Bazel discipline\.\s+Without Starlark\./);
+  assert.doesNotMatch(hero, /hero-release|data-latest-release-badge/);
+  assert.match(html, /data-replay-run/);
+  assert.match(html, /id="view-output"/);
+  assert.match(hero, /href="\/docs\/guides\/getting-started\/"/);
+  assert.match(hero, /href="https:\/\/github.com\/rohan-prasen\/lazel"/);
+  assert.doesNotMatch(hero, /aurora|routing-plate|hero-install-box/);
+  assert.match(html, /data-hero-copy-install.*id="task-graph".*class="metrics-band"/s);
+  assert.match(html, /href="#task-graph"/);
+});
+
+test("the halftone footer keeps navigation available before hydration", () => {
+  const footer = html.match(/<footer\b[^>]*>.*?<\/footer>/s)?.[0] ?? "";
+  assert.match(footer, /<canvas[^>]*footer-wordmark[^>]*aria-hidden="true"/);
+  assert.match(footer, /href="\/docs\/guides\/getting-started\/"/);
+  assert.match(footer, /href="#hero-thesis">Back to top/);
+  assert.equal(footer.match(/<nav\b/g)?.length, 3);
+});
+
+test("the recessed masthead retains the theme, repo and Workbench shortcut", () => {
+  const header = html.match(/<header\b.*?<\/header>/s)?.[0] ?? "";
+  assert.match(header, /Lazel home.*aria-label="Primary".*class="menu-toggle"/s);
+  assert.match(header, /data-theme-select.*View Lazel on GitHub.*data-open-workbench.*data-mod-key/s);
 });
 
 test("mobile navigation exposes the same destinations as desktop", () => {
@@ -98,7 +128,6 @@ test("mobile navigation exposes the same destinations as desktop", () => {
 });
 
 test("interactive experience integrates Vaul wrapper, Workbench triggers, TOML copy, Starlight docs, and unified sitemap", () => {
-  const demo = readFileSync(new URL("../dist/demo/index.html", import.meta.url), "utf8");
   const sitemapIndex = readFileSync(new URL("../dist/sitemap-index.xml", import.meta.url), "utf8");
   const sitemapUrls = readFileSync(new URL("../dist/sitemap-0.xml", import.meta.url), "utf8");
   const docsHome = readFileSync(new URL("../dist/docs/index.html", import.meta.url), "utf8");
@@ -112,7 +141,6 @@ test("interactive experience integrates Vaul wrapper, Workbench triggers, TOML c
   assert.match(html, /data-copy-toml/);
   assert.match(html, /href="\/docs"/);
   assert.match(html, /lazel-experience/i);
-  assert.match(demo, /lenis-scroll/i);
   assert.match(sitemapIndex, /https:\/\/lazel\.rohanprasenkedari\.dev\/sitemap-0\.xml/);
   assert.match(sitemapUrls, /https:\/\/lazel\.rohanprasenkedari\.dev\//);
   assert.match(sitemapUrls, /https:\/\/lazel\.rohanprasenkedari\.dev\/docs\//);

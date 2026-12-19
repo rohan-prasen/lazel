@@ -8,7 +8,7 @@ export interface LazelToastDetail {
 }
 
 export type WorkbenchTab = "trace" | "install" | "cli";
-export type TraceScenario = "cold" | "warm" | "parallel" | "filter";
+export type TraceScenario = "cold" | "warm" | "parallel" | "affected" | "filter";
 export type InstallPlatform = "macOS & Linux" | "Windows";
 
 export interface OpenWorkbenchDetail {

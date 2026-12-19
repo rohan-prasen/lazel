@@ -25,15 +25,20 @@ interface GitHubReleasePayload {
 const REPO_URL = "https://github.com/rohan-prasen/lazel";
 export const GITHUB_RELEASES_API =
   "https://api.github.com/repos/rohan-prasen/lazel/releases?per_page=10";
-const RELEASES_CACHE_KEY = "lazel-github-releases-v1";
+const RELEASES_CACHE_KEY = "lazel-github-releases-v2";
 const CACHE_TTL_MS = 5 * 60 * 1000;
 const MAX_DISPLAY_RELEASES = 4;
 
 const CURATED_METADATA: Record<string, { title: string; summary: string }> = {
-  "v0.1.7": {
-    title: "Landing page and hosted installers",
+  "v0.1.8": {
+    title: "Project graph, --affected, and inspection",
     summary:
-      "Ships the Lazel web landing page and hosts verified install.sh and install.ps1 scripts directly at the site root.",
+      "Adds project depends_on with ^task expansion, [workspace].inputs, Git --affected selection, --dry=json, --graph, stderr summaries, and cached log replay.",
+  },
+  "v0.1.7": {
+    title: "Workspace scaffolding with lazel init",
+    summary:
+      "Generates a starter lazel.toml from root Rust, JS/TS, Python, or Go markers with lockfile runner detection, caching hints, and overwrite protection.",
   },
   "v0.1.6": {
     title: "Parallel runs and filters",
@@ -63,9 +68,16 @@ const CURATED_METADATA: Record<string, { title: string; summary: string }> = {
 };
 
 export const FALLBACK_RELEASES: ReleaseSnapshot = {
-  latestTag: "v0.1.7",
-  rangeLabel: "v0.1.0-v0.1.7",
+  latestTag: "v0.1.8",
+  rangeLabel: "v0.1.0-v0.1.8",
   releases: [
+    {
+      tag: "v0.1.8",
+      title: CURATED_METADATA["v0.1.8"].title,
+      summary: CURATED_METADATA["v0.1.8"].summary,
+      url: `${REPO_URL}/releases/tag/v0.1.8`,
+      publishedAt: "2026-12-19T00:00:00Z",
+    },
     {
       tag: "v0.1.7",
       title: CURATED_METADATA["v0.1.7"].title,
@@ -86,13 +98,6 @@ export const FALLBACK_RELEASES: ReleaseSnapshot = {
       summary: CURATED_METADATA["v0.1.5"].summary,
       url: `${REPO_URL}/releases/tag/v0.1.5`,
       publishedAt: "2026-11-20T08:29:46Z",
-    },
-    {
-      tag: "v0.1.4",
-      title: CURATED_METADATA["v0.1.4"].title,
-      summary: CURATED_METADATA["v0.1.4"].summary,
-      url: `${REPO_URL}/releases/tag/v0.1.4`,
-      publishedAt: "2026-11-19T15:00:51Z",
     },
   ],
 };

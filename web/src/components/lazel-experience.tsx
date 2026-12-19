@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowCounterClockwise, Copy, X } from "@phosphor-icons/react";
+import { ArrowCounterClockwise, Check, Copy, X } from "@phosphor-icons/react";
 import * as React from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -15,7 +15,6 @@ import {
 } from "@/components/ui/drawer";
 import { LenisScroll } from "@/components/ui/lenis-scroll";
 import { Toaster } from "@/components/ui/sonner";
-import { fetchReleasesClient } from "@/lib/releases";
 import {
   EVENTS,
   type InstallPlatform,
@@ -28,6 +27,7 @@ import {
   emitOsChange,
   emitScrollTo,
 } from "@/lib/experience-events";
+import { fetchReleasesClient } from "@/lib/releases";
 import {
   THEME_STORAGE_KEY,
   type ThemePreference,
@@ -103,11 +103,40 @@ const SCENARIOS: ScenarioSpec[] = [
     id: "warm",
     label: "Cached run",
     command: "lazel run app:build",
-    summary: "Verified SHA-256 inputs and upstream keys, outputs restored locally",
+    summary: "Verified SHA-256 inputs and upstream keys, outputs and logs restored locally",
     metric: "2/2 cache hits, 7.4 ms typical",
     lines: [
       { prefix: "lazel:", body: "cache hit generator:build", tone: "cache", delayMs: 90 },
       { prefix: "lazel:", body: "cache hit app:build", tone: "cache", delayMs: 190 },
+      {
+        prefix: "lazel:",
+        body: "summary (2 tasks: 2 cached, 0 executed, 0 failed)",
+        tone: "cache",
+        delayMs: 290,
+      },
+    ],
+  },
+  {
+    id: "affected",
+    label: "Affected",
+    command: "lazel run build test --affected --base origin/main",
+    summary: "Diffs Git changes against origin/main and expands reverse project dependents",
+    metric: "2 affected projects, 1 cached",
+    lines: [
+      {
+        prefix: "lazel:",
+        body: "changed generator/src/lib.rs -> affected: generator, api",
+        tone: "default",
+        delayMs: 100,
+      },
+      { prefix: "[generator:build]", body: "rebuilt codegen binary", tone: "default", delayMs: 260 },
+      { prefix: "[api:test]", body: "18 passed in 0.41s", tone: "signal", delayMs: 440 },
+      {
+        prefix: "lazel:",
+        body: "summary (2 tasks: 0 cached, 2 executed, 0 failed)",
+        tone: "default",
+        delayMs: 540,
+      },
     ],
   },
   {
@@ -143,8 +172,24 @@ const SCENARIOS: ScenarioSpec[] = [
 
 const CLI_REFERENCE = [
   {
+    cmd: "lazel init",
+    note: "Auto-detect Rust, JS/TS, Python, or Go at the repo root and generate lazel.toml",
+  },
+  {
     cmd: "lazel run app:build",
-    note: "Run target task and its declared prerequisites in order",
+    note: "Run target task and its declared prerequisites in dependency order",
+  },
+  {
+    cmd: "lazel run build test --affected --base origin/main",
+    note: "Select projects changed since a Git ref plus their reverse dependents",
+  },
+  {
+    cmd: "lazel run build --dry=json",
+    note: "Export the resolved task graph, selection reasons, and cache status as JSON",
+  },
+  {
+    cmd: "lazel run build --graph=plan.dot",
+    note: "Emit a Graphviz DOT file of the resolved execution graph",
   },
   {
     cmd: "lazel run sink:build --concurrency 2",
@@ -155,16 +200,8 @@ const CLI_REFERENCE = [
     note: "Match bare task names across projects using a glob pattern",
   },
   {
-    cmd: "lazel run app:build --no-cache",
-    note: "Bypass local cache reads and writes for a clean execution",
-  },
-  {
     cmd: "lazel update",
     note: "Fetch latest GitHub release, verify SHA-256 checksum, and swap atomically",
-  },
-  {
-    cmd: "lazel --version",
-    note: "Confirm installed binary version and PATH resolution",
   },
 ];
 
@@ -283,8 +320,7 @@ export function LazelExperience() {
               showToast({
                 kind: spec.id === "warm" ? "success" : "info",
                 id: "trace-complete",
-                title: "Trace finished (exit 0)",
-                description: `${spec.command} (${spec.metric})`,
+                title: `Trace finished (${spec.metric})`,
               });
             }
           }
@@ -294,6 +330,16 @@ export function LazelExperience() {
     },
     [clearTraceTimers],
   );
+
+  useEffect(() => {
+    for (const [selector, key] of [
+      ["[data-hero-copy-install]", "hero-install"],
+      ["[data-copy-hero-cmd]", "hero-cmd"],
+    ]) {
+      const label = document.querySelector(selector + " span");
+      if (label) label.textContent = copiedKey === key ? "Copied" : "Copy";
+    }
+  }, [copiedKey]);
 
   const handleCopy = useCallback(async (text: string, label: string, key: string) => {
     const ok = await copyText(text);
@@ -305,19 +351,19 @@ export function LazelExperience() {
         kind: "success",
         id: `copy-${key}`,
         title: `Copied ${label}`,
-        description: text,
       });
     } else {
       showToast({
         kind: "warning",
         id: `copy-${key}`,
-        title: "Clipboard access blocked",
-        description: "Select the command text and press Cmd/Ctrl+C.",
+        title: "Clipboard blocked",
+        description: "Select the command and press Cmd/Ctrl+C.",
       });
     }
   }, []);
 
   const handlePlatformChange = useCallback((next: InstallPlatform, source: "page" | "drawer") => {
+    setCopiedKey(null);
     platformRef.current = next;
     setPlatform(next);
     syncHeroInstallDom(next);
@@ -328,6 +374,47 @@ export function LazelExperience() {
     }
     emitOsChange({ platform: next, source });
   }, []);
+
+  useEffect(() => {
+    const syncButton = (
+      el: HTMLElement | null,
+      isCopied: boolean,
+      defaultLabel?: string,
+    ) => {
+      if (!el) return;
+      if (isCopied) {
+        el.dataset.copied = "true";
+      } else {
+        delete el.dataset.copied;
+      }
+      const useEl = el.querySelector("use");
+      if (useEl) useEl.setAttribute("href", isCopied ? "#check-glyph" : "#copy-glyph");
+      if (defaultLabel) {
+        const span = el.querySelector("span:last-of-type");
+        if (span) span.textContent = isCopied ? "Copied" : defaultLabel;
+      }
+    };
+
+    syncButton(
+      document.querySelector<HTMLElement>("[data-hero-copy-install]"),
+      copiedKey === "hero-install",
+      "Copy",
+    );
+    syncButton(
+      document.querySelector<HTMLElement>("[data-copy-hero-cmd]"),
+      copiedKey === "hero-cmd",
+      "Copy",
+    );
+    syncButton(
+      document.querySelector<HTMLElement>("[data-copy-toml]"),
+      copiedKey === "toml",
+      "Copy TOML",
+    );
+    for (const btn of document.querySelectorAll<HTMLElement>("[data-copy-inline]")) {
+      const label = btn.dataset.copyLabel || "command";
+      syncButton(btn, copiedKey === `inline-${label}`);
+    }
+  }, [copiedKey]);
 
   useEffect(() => {
     emitDrawerState(workbenchOpen || mobileNavOpen);
@@ -409,7 +496,7 @@ export function LazelExperience() {
   useEffect(() => {
     const cleanups: Array<() => void> = [];
 
-    // -1. Starlight-synced Auto / Light / Dark theme selector
+    // Starlight-synced Auto / Light / Dark theme selector
     const themeSelect = document.querySelector<HTMLSelectElement>("[data-theme-select]");
     const syncThemeSelect = () => {
       const pref = readThemePreference();
@@ -442,7 +529,7 @@ export function LazelExperience() {
     window.addEventListener("storage", onStorage);
     cleanups.push(() => window.removeEventListener("storage", onStorage));
 
-    // 0. Hero quick OS selector + copyable install pill
+    // Hero quick OS selector + copyable install box
     for (const btn of document.querySelectorAll<HTMLButtonElement>("[data-hero-os]")) {
       const targetOs = btn.dataset.heroOs as InstallPlatform | undefined;
       if (!targetOs) continue;
@@ -455,13 +542,24 @@ export function LazelExperience() {
     if (heroInstallCopy) {
       const onHeroInstallCopy = () => {
         const activeOs = platformRef.current;
-        void handleCopy(INSTALLERS[activeOs].command, `${activeOs} installer`, "hero-install");
+        void handleCopy(INSTALLERS[activeOs].command, "install command", "hero-install");
       };
       heroInstallCopy.addEventListener("click", onHeroInstallCopy);
       cleanups.push(() => heroInstallCopy.removeEventListener("click", onHeroInstallCopy));
     }
 
-    // 1. Mobile menu button -> Vaul bottom sheet
+    // Generic copy command triggers (e.g. lazel init pill)
+    for (const btn of document.querySelectorAll<HTMLElement>("[data-copy-inline]")) {
+      const cmd = btn.dataset.copyInline!;
+      const label = btn.dataset.copyLabel || "command";
+      const onClick = () => {
+        void handleCopy(cmd, label, `inline-${label}`);
+      };
+      btn.addEventListener("click", onClick);
+      cleanups.push(() => btn.removeEventListener("click", onClick));
+    }
+
+    // Mobile menu button -> Vaul bottom sheet
     const menuBtn = document.querySelector<HTMLButtonElement>(".menu-toggle");
     if (menuBtn) {
       const onMenuClick = (event: MouseEvent) => {
@@ -474,7 +572,7 @@ export function LazelExperience() {
       cleanups.push(() => menuBtn.removeEventListener("click", onMenuClick));
     }
 
-    // 2. [data-open-workbench] triggers
+    // [data-open-workbench] triggers
     for (const trigger of document.querySelectorAll<HTMLElement>("[data-open-workbench]")) {
       const onTriggerClick = () => {
         const tab = (trigger.dataset.workbenchTab as WorkbenchTab | undefined) ?? "trace";
@@ -501,50 +599,55 @@ export function LazelExperience() {
       cleanups.push(() => trigger.removeEventListener("click", onTriggerClick));
     }
 
-    // 3. Replay Hero SVG pulses & trace lines on mode change
+    // Replay Hero SVG pulses & trace lines on mode change
     const heroRadios = document.querySelectorAll<HTMLInputElement>(
       '.routing-plate input[name="hero-run"]',
     );
-    const dagCompartment = document.querySelector<HTMLElement>(".dag-compartment");
-    const traceWell = document.querySelector<HTMLElement>(".trace-well");
+    const graph = document.querySelector<HTMLElement>("#task-graph");
     const replayHeroAnimations = () => {
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      if (dagCompartment) {
-        for (const pulse of dagCompartment.querySelectorAll<SVGElement>(".pulse")) {
-          pulse.style.animation = "none";
-          pulse.getBoundingClientRect();
-          pulse.style.animation = "";
-        }
-      }
-      if (traceWell) {
-        for (const line of traceWell.querySelectorAll<HTMLElement>(
-          "samp span, .parallel-trace span",
-        )) {
-          line.style.animation = "none";
-          line.getBoundingClientRect();
-          line.style.animation = "";
+      for (const animation of graph?.getAnimations({ subtree: true }) ?? []) {
+        if (animation instanceof CSSAnimation) {
+          animation.currentTime = 0;
+          animation.play();
         }
       }
     };
+    const replay = graph?.querySelector<HTMLButtonElement>("[data-replay-run]");
+    if (replay) {
+      replay.hidden = false;
+      const onReplayClick = () => {
+        replay.classList.remove("is-replaying");
+        void replay.offsetWidth;
+        replay.classList.add("is-replaying");
+        replayHeroAnimations();
+      };
+      replay.addEventListener("click", onReplayClick);
+      cleanups.push(() => replay.removeEventListener("click", onReplayClick));
+    }
+    const onModeChange = () => {
+      setCopiedKey(null);
+      replayHeroAnimations();
+    };
     for (const radio of heroRadios) {
-      radio.addEventListener("change", replayHeroAnimations);
-      cleanups.push(() => radio.removeEventListener("change", replayHeroAnimations));
+      radio.addEventListener("change", onModeChange);
+      cleanups.push(() => radio.removeEventListener("change", onModeChange));
     }
 
-    // 4. Copy active command in Hero trace well
+    // Copy active command in Hero trace well
     const heroCopyBtn = document.querySelector<HTMLButtonElement>("[data-copy-hero-cmd]");
     if (heroCopyBtn) {
       const onHeroCopy = () => {
         const isParallel = document.querySelector<HTMLInputElement>("#run-par")?.checked;
         const cmd = isParallel ? "lazel run sink:build --concurrency 2" : "lazel run app:build";
-        void handleCopy(cmd, "command", "hero-cmd");
+        void handleCopy(cmd, "simulation command", "hero-cmd");
       };
       heroCopyBtn.hidden = false;
       heroCopyBtn.addEventListener("click", onHeroCopy);
       cleanups.push(() => heroCopyBtn.removeEventListener("click", onHeroCopy));
     }
 
-    // 5. Copy clean lazel.toml + bidirectional pin cross-highlighting
+    // Copy clean lazel.toml + bidirectional pin cross-highlighting
     const tomlCopyBtn = document.querySelector<HTMLButtonElement>("[data-copy-toml]");
     const tomlPre = document.querySelector<HTMLElement>(".annotated-toml code");
     if (tomlCopyBtn && tomlPre) {
@@ -617,40 +720,13 @@ export function LazelExperience() {
       }
     }
 
-    // 6. Cursor-tracking radiant blur on comparison cards
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!reducedMotion) {
-      const compareCards = document.querySelectorAll<HTMLElement>(
-        ".compare-showcase, .compare-highlighted",
-      );
-      for (const card of compareCards) {
-        const onPointerMove = (event: PointerEvent) => {
-          const rect = card.getBoundingClientRect();
-          card.style.setProperty("--glow-x", `${(event.clientX - rect.left).toFixed(1)}px`);
-          card.style.setProperty("--glow-y", `${(event.clientY - rect.top).toFixed(1)}px`);
-          card.dataset.cursorActive = "true";
-        };
-        const onPointerLeave = () => {
-          delete card.dataset.cursorActive;
-          card.style.removeProperty("--glow-x");
-          card.style.removeProperty("--glow-y");
-        };
-        card.addEventListener("pointermove", onPointerMove, { passive: true });
-        card.addEventListener("pointerleave", onPointerLeave);
-        cleanups.push(() => {
-          card.removeEventListener("pointermove", onPointerMove);
-          card.removeEventListener("pointerleave", onPointerLeave);
-        });
-      }
-    }
-
-    // 6b. Live-sync shipped GitHub releases without requiring a static redeploy
+    // Live-sync shipped GitHub releases without requiring a static redeploy
     let releasesCancelled = false;
     void fetchReleasesClient().then((snapshot) => {
       if (releasesCancelled || !snapshot) return;
 
       for (const badge of document.querySelectorAll<HTMLElement>("[data-latest-release-badge]")) {
-        badge.textContent = `${snapshot.latestTag} shipped`;
+        badge.textContent = snapshot.latestTag;
       }
       for (const range of document.querySelectorAll<HTMLElement>("[data-release-range]")) {
         range.textContent = snapshot.rangeLabel;
@@ -689,7 +765,8 @@ export function LazelExperience() {
       releasesCancelled = true;
     });
 
-    // 7. Clickable timing rows & bar ignition
+    // Clickable timing rows & bar ignition
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     for (const row of document.querySelectorAll<HTMLElement>(".timing-row[data-copy-cmd]")) {
       const cmd = row.dataset.copyCmd!;
       const label = row.dataset.copyLabel || "benchmark command";
@@ -810,7 +887,7 @@ export function LazelExperience() {
                       <div className="wb-terminal-actions">
                         <button
                           type="button"
-                          className="wb-mini-btn"
+                          className={`wb-mini-btn ${isRunning ? "is-replaying" : ""}`}
                           onClick={() => runTrace(scenario, true)}
                         >
                           <ArrowCounterClockwise size={14} weight="regular" />
@@ -819,11 +896,16 @@ export function LazelExperience() {
                         <button
                           type="button"
                           className="wb-mini-btn"
+                          data-copied={copiedKey === `wb-${scenario.id}` ? "true" : undefined}
                           onClick={() =>
-                            handleCopy(scenario.command, "command", `wb-${scenario.id}`)
+                            handleCopy(scenario.command, "simulation command", `wb-${scenario.id}`)
                           }
                         >
-                          <Copy size={14} weight="regular" />
+                          {copiedKey === `wb-${scenario.id}` ? (
+                            <Check size={14} weight="bold" className="copy-check-icon" />
+                          ) : (
+                            <Copy size={14} weight="regular" />
+                          )}
                           <span>{copiedKey === `wb-${scenario.id}` ? "Copied" : "Copy"}</span>
                         </button>
                       </div>
@@ -882,15 +964,20 @@ export function LazelExperience() {
                       <button
                         type="button"
                         className="wb-copy-primary"
+                        data-copied={copiedKey === `wb-install-${platform}` ? "true" : undefined}
                         onClick={() =>
                           handleCopy(
                             INSTALLERS[platform].command,
-                            `${platform} installer`,
+                            "install command",
                             `wb-install-${platform}`,
                           )
                         }
                       >
-                        <Copy size={15} weight="regular" />
+                        {copiedKey === `wb-install-${platform}` ? (
+                          <Check size={15} weight="bold" className="copy-check-icon" />
+                        ) : (
+                          <Copy size={15} weight="regular" />
+                        )}
                         <span>{copiedKey === `wb-install-${platform}` ? "Copied" : "Copy"}</span>
                       </button>
                     </div>
@@ -901,10 +988,10 @@ export function LazelExperience() {
                     <button
                       type="button"
                       className="wb-post-card"
-                      onClick={() => handleCopy("lazel --version", "version check", "wb-ver")}
+                      onClick={() => handleCopy("lazel init", "init command", "wb-init")}
                     >
-                      <span>Verify install</span>
-                      <code>lazel --version</code>
+                      <span>Scaffold config</span>
+                      <code>lazel init</code>
                     </button>
                     <button
                       type="button"
@@ -935,7 +1022,14 @@ export function LazelExperience() {
                             <span>{item.note}</span>
                           </div>
                           <span className="wb-cli-action">
-                            {copiedKey === key ? "Copied" : "Copy"}
+                            {copiedKey === key ? (
+                              <span className="wb-cli-copied">
+                                <Check size={13} weight="bold" className="copy-check-icon" />
+                                Copied
+                              </span>
+                            ) : (
+                              "Copy"
+                            )}
                           </span>
                         </button>
                       );
@@ -948,7 +1042,7 @@ export function LazelExperience() {
         </DrawerContent>
       </Drawer>
 
-      {/* Mobile Navigation Drawer (Vaul progressive enhancement) */}
+      {/* Mobile Navigation Drawer */}
       <Drawer open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
         <DrawerContent aria-label="Mobile navigation drawer" className="mobile-drawer-content">
           <div className="mnav-inner">
@@ -1021,7 +1115,7 @@ export function LazelExperience() {
                 onClick={() => {
                   const cmd = INSTALLERS[platform].command;
                   setMobileNavOpen(false);
-                  void handleCopy(cmd, `${platform} installer`, "mnav-install");
+                  void handleCopy(cmd, "install command", "mnav-install");
                 }}
               >
                 Copy Installer

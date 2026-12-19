@@ -1,6 +1,4 @@
 ---
-import { ThemeGlassIconReveal } from '@/components/theme-glass-icon-reveal';
-import { HoneyEmberBackground } from '@/components/ui/honey-ember-background';
 const repo = 'https://github.com/rohan-prasen/lazel';
 const installers = [
   {
@@ -13,12 +11,16 @@ const installers = [
   },
 ];
 ---
-<section id="install" class="install-section" aria-labelledby="install-title">
-  <div class="wrap">
-    <div class="install-intro">
-      <div>
-        <h2 id="install-title">Install Lazel</h2>
-        <p>Prebuilt binaries for x86-64 and ARM64 on macOS, Linux, and Windows. Both installers verify the archive’s SHA-256 checksum before replacing your executable.</p>
+<section id="install" class="band" aria-labelledby="install-title">
+  <div class="rail-frame install-section">
+    <div class="wrap">
+      <div class="install-intro">
+        <div class="install-intro-copy">
+          <h2 id="install-title">One binary across every platform</h2>
+          <p>
+            Prebuilt x86-64 and ARM64 binaries for macOS, Linux, and Windows. Both installers verify the archive's SHA-256 checksum before replacing your executable.
+          </p>
+        </div>
         <div class="install-cta-row">
           <a href="/docs/guides/getting-started/" class="btn-primary">
             Read the docs
@@ -30,15 +32,7 @@ const installers = [
           </a>
         </div>
       </div>
-      <ThemeGlassIconReveal
-        client:visible
-        label="Lazel logo"
-        className="install-mark"
-        tileSize={132}
-      />
-    </div>
 
-    <HoneyEmberBackground className="install-ember-frame">
       <div class="install-plate">
         <div class="install-rail">
           <div class="choices" role="group" aria-label="Operating system">
@@ -54,12 +48,12 @@ const installers = [
 
         {installers.map(({ command }) => (
           <div class="command">
-            <code>{command}</code>
+            <div class="install-command-well">
+              <span class="prompt" aria-hidden="true">$</span>
+              <code>{command}</code>
+            </div>
             <button type="button" class="copy-btn" aria-label="Copy install command" hidden>
-              <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
-                <rect x="8" y="8" width="13" height="13" rx="2" />
-                <path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1" />
-              </svg>
+              <svg class="icon" aria-hidden="true"><use href="#copy-glyph" /></svg>
               <span>Copy</span>
             </button>
           </div>
@@ -73,6 +67,12 @@ const installers = [
             </p>
           </div>
           <div class="install-meta-cell">
+            <h3>Scaffold in seconds</h3>
+            <p>
+              Run <code>lazel init</code> at your repo root to detect Rust, JS/TS lockfiles, Python, or Go and generate a starter <code>lazel.toml</code> with caching hints.
+            </p>
+          </div>
+          <div class="install-meta-cell">
             <h3>Self-update any time</h3>
             <p>
               Run <code>lazel update</code> or <code>lazel upgrade</code> from any directory to fetch the latest stable GitHub release, verify its checksum and version, and swap atomically.
@@ -80,25 +80,26 @@ const installers = [
           </div>
         </div>
       </div>
-    </HoneyEmberBackground>
 
-    <div class="inline-links">
-      <a class="action-link" href={repo + '/tree/main/examples/mixed-language'}>
-        Run the Rust + Python fixture
-        <svg class="icon" aria-hidden="true"><use href="#external" /></svg>
-      </a>
-      <a class="action-link" href="#hero-thesis">
-        Back to task graph
-        <svg class="icon" aria-hidden="true"><use href="#arrow" /></svg>
-      </a>
+      <div class="inline-links">
+        <a class="action-link" href={repo + '/tree/main/examples/mixed-language'}>
+          Run the Rust + Python fixture
+          <svg class="icon" aria-hidden="true"><use href="#external" /></svg>
+        </a>
+        <a class="action-link" href="#task-graph">
+          Back to task graph
+          <svg class="icon" aria-hidden="true"><use href="#arrow" /></svg>
+        </a>
+      </div>
     </div>
+    <span class="grid-crosshair is-bl" aria-hidden="true"></span>
+    <span class="grid-crosshair is-br" aria-hidden="true"></span>
   </div>
 </section>
 
 <script>
   import { EVENTS, emitLazelToast, emitOsChange, type InstallPlatform, type OsChangeDetail } from './lib/experience-events';
 
-  // Adapted from GooseUI Install Command (21st.dev #54039).
   const platforms = document.querySelectorAll<HTMLInputElement>('#install input[name="os"]');
   const key = 'lazel.install.platform';
   try {
@@ -110,13 +111,23 @@ const installers = [
 
   let request = 0;
 
+  const resetInstallCopyButtons = () => {
+    for (const btn of document.querySelectorAll<HTMLButtonElement>('#install .copy-btn')) {
+      delete btn.dataset.copied;
+      const span = btn.querySelector('span');
+      if (span) span.textContent = 'Copy';
+      const useEl = btn.querySelector('use');
+      if (useEl) useEl.setAttribute('href', '#copy-glyph');
+    }
+  };
+
   window.addEventListener(EVENTS.osChange, (event) => {
     const detail = (event as CustomEvent<OsChangeDetail>).detail;
     if (!detail || detail.source === 'page') return;
     for (const radio of platforms) {
       if (radio.value === detail.platform) radio.checked = true;
     }
-    for (const label of document.querySelectorAll('#install .copy-btn span')) label.textContent = 'Copy';
+    resetInstallCopyButtons();
     request++;
   });
 
@@ -126,7 +137,7 @@ const installers = [
     try {
       localStorage.setItem(key, selected);
     } catch { /* The radio controls also work without storage. */ }
-    for (const label of document.querySelectorAll('#install .copy-btn span')) label.textContent = 'Copy';
+    resetInstallCopyButtons();
     request++;
     emitOsChange({ platform: selected, source: 'page' });
   });
@@ -134,23 +145,31 @@ const installers = [
   for (const command of document.querySelectorAll('#install .command')) {
     const button = command.querySelector('button')!;
     const label = button.querySelector('span')!;
+    const useEl = button.querySelector('use');
     const code = command.querySelector('code')!;
     button.hidden = false;
     button.addEventListener('click', async () => {
       const current = ++request;
+      delete button.dataset.copied;
       label.textContent = 'Copy';
+      if (useEl) useEl.setAttribute('href', '#copy-glyph');
       try {
         await navigator.clipboard.writeText(code.innerText);
         if (current === request) {
+          button.dataset.copied = 'true';
           label.textContent = 'Copied';
+          if (useEl) useEl.setAttribute('href', '#check-glyph');
           emitLazelToast({
             kind: 'success',
             id: 'install-copy',
             title: 'Copied install command',
-            description: code.innerText,
           });
           setTimeout(() => {
-            if (current === request) label.textContent = 'Copy';
+            if (current === request) {
+              delete button.dataset.copied;
+              label.textContent = 'Copy';
+              if (useEl) useEl.setAttribute('href', '#copy-glyph');
+            }
           }, 1800);
         }
       } catch {
