@@ -1,176 +1,100 @@
 ---
 name: Lazel
-description: A machinist’s routing plate for mixed-language builds.
+description: Vercel-inspired monochrome engineering workbench for polyglot monorepo builds.
+themeSource: https://21st.dev/@serafimcloud/themes/vercel
 colors:
-  bg-bench: "#161a20"
-  bg-plate: "#1c2127"
-  bg-plate-alt: "#262d35"
-  bg-well: "#0d1015"
-  bg-row-hover: "#212833"
-  ink: "#eef2f7"
-  ink-secondary: "#b9c5d4"
-  ink-muted: "#93a3b8"
-  ink-on-signal: "#121519"
-  rule: "#303840"
-  rule-strong: "#39434e"
-  signal: "#f2a900"
-  signal-hover: "#ffbc1f"
-  signal-tint: rgba(242, 169, 0, 0.13)
-  cache-hit: "#34d399"
-  cache-tint: rgba(52, 211, 153, 0.13)
+  light:
+    background: "oklch(0.99 0 0)"
+    foreground: "oklch(0 0 0)"
+    card: "oklch(1 0 0)"
+    popover: "oklch(0.99 0 0)"
+    primary: "oklch(0 0 0)"
+    primary-foreground: "oklch(1 0 0)"
+    secondary: "oklch(0.94 0 0)"
+    muted: "oklch(0.97 0 0)"
+    muted-foreground: "oklch(0.44 0 0)"
+    border: "oklch(0.92 0 0)"
+    input: "oklch(0.94 0 0)"
+    ring: "oklch(0 0 0)"
+    chart-1: "oklch(0.81 0.17 75.35)"
+    chart-2: "oklch(0.55 0.22 264.53)"
+    cache-hit: "oklch(0.47 0.14 155)"
+  dark:
+    background: "oklch(0 0 0)"
+    foreground: "oklch(1 0 0)"
+    card: "oklch(0.14 0 0)"
+    popover: "oklch(0.18 0 0)"
+    primary: "oklch(1 0 0)"
+    primary-foreground: "oklch(0 0 0)"
+    secondary: "oklch(0.25 0 0)"
+    muted: "oklch(0.23 0 0)"
+    muted-foreground: "oklch(0.72 0 0)"
+    border: "oklch(0.26 0 0)"
+    input: "oklch(0.32 0 0)"
+    ring: "oklch(0.72 0 0)"
+    chart-1: "oklch(0.81 0.17 75.35)"
+    chart-2: "oklch(0.58 0.21 260.84)"
+    cache-hit: "oklch(0.75 0.16 155)"
 typography:
+  sans:
+    fontFamily: "Geist Variable, -apple-system, BlinkMacSystemFont, sans-serif"
+  mono:
+    fontFamily: "Geist Mono Variable, ui-monospace, SFMono-Regular, monospace"
   display:
-    fontFamily: Barlow Semi Condensed, sans-serif
-    fontSize: clamp(3rem, 5.45vw, 4.95rem)
+    fontSize: clamp(2.45rem, 4.3vw, 3.65rem)
     fontWeight: 600
-    lineHeight: 1.02
-    letterSpacing: "-0.025em"
+    lineHeight: 1.04
+    letterSpacing: "-0.04em"
   headline:
-    fontFamily: Barlow Semi Condensed, sans-serif
-    fontSize: clamp(2rem, 3.2vw, 2.85rem)
+    fontSize: clamp(1.75rem, 3vw, 2.45rem)
     fontWeight: 600
-    lineHeight: 1.07
-    letterSpacing: "-0.022em"
-  title:
-    fontFamily: Barlow Semi Condensed, sans-serif
-    fontSize: clamp(1.22rem, 1.6vw, 1.42rem)
-    fontWeight: 600
-    lineHeight: 1.2
-    letterSpacing: "-0.015em"
+    lineHeight: 1.1
+    letterSpacing: "-0.035em"
   body:
-    fontFamily: Barlow, sans-serif
-    fontSize: 1.0625rem
+    fontSize: 1rem
     fontWeight: 400
-    lineHeight: 1.62
-  trace:
-    fontFamily: JetBrains Mono, monospace
-    fontSize: 0.84rem
-    fontWeight: 400
-    lineHeight: 1.68
+    lineHeight: 1.6
 rounded:
-  plate: 12px
-  control: 8px
+  default: 0.5rem
 spacing:
-  gutter: clamp(20px, 4vw, 40px)
-  section: clamp(64px, 7vw, 96px)
-  compact: 68px
-components:
-  button-primary:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.ink-on-signal}"
-    rounded: "{rounded.control}"
-    padding: 0 20px
-  button-secondary:
-    backgroundColor: "{colors.bg-plate-alt}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.control}"
-    padding: 0 20px
-  copy:
-    backgroundColor: "{colors.bg-plate-alt}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.control}"
-    padding: 0 16px
-  run-mode:
-    textColor: "{colors.ink-muted}"
-    padding: 4px 2px
-  navigation:
-    textColor: "{colors.ink-secondary}"
-    padding: 8px 0
-  trace:
-    backgroundColor: "{colors.bg-well}"
-    textColor: "{colors.ink-secondary}"
-    typography: "{typography.trace}"
-    padding: 16px
+  railMax: 1200px
+  gutter: clamp(20px, 3.5vw, 40px)
+  section: clamp(72px, 8vw, 108px)
 ---
 
 # Design System: Lazel
 
 ## Overview
 
-**Creative North Star: "Machinist routing plate"**
+Lazel's web presence adopts the **21st.dev Vercel OKLCH theme** (`@serafimcloud/themes/vercel`) paired with a Swiss 1px hairline rail layout and self-hosted **Geist** and **Geist Mono** variable typography.
 
-A machinist’s routing plate shows where a part goes next. Lazel gives a build the same treatment. Follow the connections between tasks, then read the command and its output directly below the graph.
+Light and dark modes are both first-class and default to the visitor's system preference (`auto`) via a shared `starlight-theme` preference synced across the landing page (`/`) and Starlight documentation (`/docs`).
 
-A dark bench surrounds lighter panels. Fine seams separate the controls from the work. Commands sit in recessed wells so a developer can distinguish the text to copy from the explanation beside it.
+## Color Discipline
 
-**Key Characteristics**
+- **Monochrome canvas and chrome**: Pure high-contrast light (`oklch(0.99 0 0)`) and pure black dark (`oklch(0 0 0)`) backgrounds with crisp 1px hairline borders (`oklch(0.92 0 0)` light / `oklch(0.26 0 0)` dark). Primary and secondary CTAs remain strictly monochrome.
+- **Semantic accents only**:
+  - **Emerald (`--cache-hit`)**: Reserved for cache hits, restored timing bars, and TOML string literals.
+  - **Amber (`--chart-1` / `--signal-amber`)**: Reserved for active cold/parallel DAG beams and terminal task markers.
+  - **Blue (`--chart-2` / `--signal-blue`)**: Reserved for TOML section headers and `--affected` diagnostics.
 
-- Condensed headings and tabular figures
-- Saffron routes and mint cache hits
-- Dependency paths paired with terminal output
+## Layout & Grid
 
-## Colors
-
-Gunmetal surfaces make the active route easy to spot.
-
-### Primary
-
-- **Safety saffron** marks selected controls, active routes and the final task in the parallel trace. Use dark ink on solid saffron.
-
-### Secondary
-
-- **Mint** links cache hits in the trace to restored timings. It also distinguishes TOML strings from keys.
-
-### Neutral
-
-- **Bench**, **plate** and **well** separate the page, the instrument and the output. Use the lighter alternate plate for rails.
-- **Ink** carries headings and values. Secondary ink carries explanations. Muted ink labels supporting details.
-
-**The Linked Trace Rule.** When the selected run changes, update the graph, command and output together.
-
-## Typography
-
-Barlow Semi Condensed and Barlow fall back to sans-serif. JetBrains Mono falls back to monospace.
-
-### Hierarchy
-
-- **Display and headline** use tight tracking and weight 600. Keep the headline’s two lines together.
-- **Title** introduces a single mechanism or milestone.
-- **Body** runs to 66 characters per line at most. Shorter introductions leave space for the diagram.
-- **Trace** uses monospaced text. Use tabular numbers for measured durations.
-
-## Layout
-
-Center content in a 1260px wrapper with fluid gutters. The wider side of the hero holds the graph. Below it, the configuration panel gives seven columns to TOML and five to its notes, with a 16px gap.
-
-At 1040px the main grids stack. At 860px navigation moves into a menu. At 760px section padding contracts and durations move under their bars. At 560px the command and copy action stack. Keep horizontal scrolling local to the comparison table and code.
-
-## Elevation & Depth
-
-A one-pixel outline separates each plate from the bench. Finer internal rules divide rows. Use a light install button against the graphite background.
-
-## Shapes
-
-Round plate corners by 12px and action controls by 8px. Use plain text for repository links and release versions. Small circular pins connect configuration lines to their notes.
+- The sections below the hero share a `1200px` centered architectural rail (`.rail-frame`) with 1px vertical outer borders on viewports `>= 1220px` and subtle `+` corner crosshairs at horizontal section seams.
+- Horizontal container padding (`padding-inline`) is kept strictly separate from vertical section spacing (`padding-block`) so rhythm stays consistent across breakpoints.
+- The hero and demo share a grainy neutral gradient. The installer, graph and terminal occupy one panel with replay and copy controls. At widths below 900px, Graph and Output share the same space.
 
 ## Components
 
-### Navigation and actions
+- The sticky masthead centers six links in a recessed monochrome bar with curved shoulders. Below 861px, Menu takes their place. Workbench remains the primary action beside theme and GitHub controls.
 
-Keep the diamond mark beside the wordmark. Underline navigation links on hover. The primary action jumps to the installer and turns saffron on hover. The documentation link uses an outlined plate and a stronger border on hover. Both actions depress by one pixel when pressed.
+- **Task graph & trace**: Light/dark-native dotted SVG stage with animated beams, synced mode tabs (`First run`, `Cached run`, `Parallel`), and a recessed monospace trace well matching `examples/mixed-language/verify.sh`.
+- **Configuration ledger**: `lazel init` quickstart strip above a 7/5 hairline split pairing an annotated `lazel.toml` (`[workspace].inputs`, `depends_on`, `^build`, `cache = true`, `interactive = true`) with bidirectional pin cross-highlighting.
+- **Benchmarks & mechanics**: Click-to-copy Apple Silicon timing rows above a 2x2 hairline bento covering `--affected`, `--dry=json` / `--graph`, `--filter` + cached log replay, and clean process-tree teardown.
+- **Comparison spec sheet**: Bordered tabular matrix comparing Lazel, GNU Make, Turborepo, and Bazel with thin horizontal rules, no zebra striping, and row hover tracking.
+- **Workbench drawer & Installer**: Vaul drawer (`⌘K` / `Ctrl K`) synced with the showcase and `#install` OS switchers via `localStorage` and custom DOM events.
 
-### Routing plate
+## Accessibility & Motion
 
-Use a dotted field behind the SVG. An animated beam follows the dependency path between two mixed-language tasks or the branches of a parallel diamond. Keep the selected mode underlined and the trace readable with reduced motion.
-
-### Configuration and timings
-
-Match numbered pins in the TOML to their explanations. Align measured values at the right edge of the desktop timing rows. Keep the measurement note attached to the bars.
-
-The homepage scroll reveal occupies 1.6 viewport heights before the benchmark. Skip it when visitors prefer reduced motion.
-
-### Installer
-
-Use a two-segment switch above the selectable command. A sliding inset highlights the remembered operating system. Keep the copy action adjacent and report its result in text. Use a two-pixel saffron focus outline with a three-pixel offset.
-
-## Do's and Don'ts
-
-### Do:
-
-- **Do** pair each timing with its command and measurement conditions.
-- **Do** preserve a visible focus outline when moving between run modes and operating systems.
-
-### Don't:
-
-- **Don't** rely on color alone to distinguish a cache hit from a fresh run.
-- **Don't** let a long command widen the page.
+- Focus rings use `--ring` (`2px solid`, `2px` offset) across all interactive controls and hidden radio tabs.
+- All animations, beam pulses, and smooth scrolling honor `prefers-reduced-motion: reduce`.

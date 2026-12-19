@@ -272,3 +272,104 @@ Work began at `d95e4b8`. The Rust 2024 package used Clap for argument parsing an
 - 2026-12-19 — Passed `cargo fmt --check`, strict Clippy, all 78 locked tests, `cargo build --locked`, and `examples/mixed-language/verify.sh` on macOS, completing Milestone 3 (`add-project-graph-affected-and-inspection`).
 - 2026-12-19 — Added regression tests for tampered cached logs, `--dry` text output with `--affected --filter`, and secret redaction in `--dry=json`.
 - 2026-12-19 — Bumped `Cargo.toml`, `Cargo.lock`, and `CHANGELOG.md` to `0.1.8` to prepare the `v0.1.8` release.
+
+- 2026-12-19 — Installed self-hosted Geist and Geist Mono variable fonts in `web/` and removed the unused Barlow and JetBrains Mono packages.
+
+- 2026-12-19 — Removed unused WebGL, gradient, halftone footer, `/demo`, and legacy font files from `web/`.
+
+- 2026-12-19 — Synced Starlight docs styles and Sonner toasts to Geist fonts and Vercel monochrome OKLCH tokens.
+
+- 2026-12-19 — Replaced `web/src/style.css` with a 21st.dev Vercel OKLCH theme stylesheet using Geist fonts and 1px hairline rails.
+
+- 2026-12-19 — Updated `TaskGraph.astro`, `Install.astro`, `releases.ts`, and `experience-events.ts` for the Vercel monochrome theme and v0.1.7/v0.1.8 releases.
+
+- 2026-12-19 — Rebuilt `web/src/pages/index.astro` and `web/src/components/lazel-experience.tsx` with the Vercel hairline grid, unclipped hero installer, v0.1.7/v0.1.8 showcase, spec-sheet comparison table, and clean footer.
+
+- 2026-12-19 — Updated `DESIGN.md` and `web/tests/site.test.mjs` for the Vercel OKLCH design system, v0.1.8 showcase assertions, and removed WebGL demos.
+
+- 2026-12-19 — Tightened the hero install command sizing and added nowrap flag styling after visual review in `agent-browser`.
+
+- 2026-12-19 — Resolved Impeccable polish findings by eliminating nested snippet card borders, raising micro-label and body-meta type floors to 12px/13px, and removing heading eyebrows.
+
+- 2026-12-19 — Darkened light-mode amber and emerald tokens past WCAG AA contrast, added heading balance and paragraph pretty wrapping, and enlarged compact mobile DAG node text.
+
+- 2026-12-19 — Integrated the responsive halftone Lazel footer with theme-aware dots, reduced-motion support, and server-rendered link checks.
+
+- 2026-12-19 — Tuned the crop and mobile license row after screenshot review and confined print grain to the wordmark dots.
+
+- 2026-12-19 — Added the requested Tailwind animation stylesheet dependency for the hero.
+
+- 2026-12-19 — Added the theme-aware Aurora hero background, visibility hook, reduced-motion styles, demo, and hero placement test.
+
+- 2026-12-19 — Observed the inset light layer directly so React can forward the outer Aurora ref without a custom merger.
+
+- 2026-12-19 — Added Lucide icons and the Radix Slot primitive for accessible hero CTA links.
+
+- 2026-12-19 — Replaced the split Aurora hero with a centered release announcement, grid and horizon, and moved the installer and interactive graph into a responsive showcase with regression coverage.
+
+- 2026-12-19 — Refined headline spacing and the mobile curve, adjusted the trace breakpoint, and kept the unused Aurora animation scoped to its component.
+
+- 2026-12-19 — Avoided applying the sticky-header offset twice on graph navigation and aligned wrapped mobile commands with their prompt.
+
+- 2026-12-19 — Centered navigation in a recessed desktop bar and mobile Menu notch, with compact theme and GitHub controls and a prominent Workbench shortcut.
+
+- 2026-12-19 — Reserved equal space around the navigation for wider Ctrl K labels and documented the mobile and desktop header treatments.
+
+- 2026-12-19 — Replaced the hero grid and announcement with grain, combined installation and execution in one responsive demo, and added replay, copy feedback and mobile output controls.
+
+- 2026-12-19 — Improved short-screen sizing and graph labels, cleared stale copy feedback on mode changes, and hid replay when reduced motion is enabled.
+
+- 2026-12-19 — Used the first subtitle sentence and tighter panel spacing on short phones so long Windows commands and trace controls fit together.
+
+- 2026-12-19 — Extended the grain behind the sticky navigation, added a header entrance and curved horizon, and made the white comet track native scrolling in both motion modes.
+
+- 2026-12-19 — Masked the header logo to remove its opaque backing, refined the horizon and kept the comet luminous over dark sections.
+
+- 2026-12-19 — Scoped the Vercel and Linear motion comparison and ignored local Reanimate captures.
+
+- 2026-12-19 — Added the backlit Lazel entrance and a layered interactive workspace with run modes, scroll-linked terminal, and installer.
+
+- 2026-12-19 — Reverted the Linear and Vercel hero experiment to restore the centered grainy hero, horizon and interactive demo.
+
+- 2026-12-19 — Made Lenis an optional idle-loaded fine-pointer enhancement with lighter easing, adaptive big-scroll catch-up, non-locking anchor jumps, and rAF-throttled scroll progress updates.
+
+- 2026-12-19 — Seated the hero interactive showcase cleanly inside the curved planet horizon and restyled the 4-column metrics strip into elevated hero-matched cards.
+
+- 2026-12-19 — Removed outer rail borders and crosshairs, dissolved the hero grain seamlessly into the page background, and moved the 4 metric cards inside the hero hemisphere directly below the task graph.
+
+- 2026-12-19 — Restored outer vertical rail borders, section borders, and corner crosshairs on all sections below the open hero stage.
+
+- 2026-12-19 — Matched `gyotaku.app`'s Lenis smooth-scroll configuration (`lerp: 0.12`, native `anchors`, `stopInertiaOnNavigate`, `lenis.css`) while keeping idle fine-pointer lazy loading.
+
+- 2026-12-19 — Reviewed and choreographed the hero entrance into three GPU-composited beats (text, planet rise, then rim glow + interactive showcase and metrics), gated hover lift behind fine pointers, and added tactile CTA press feedback.
+
+- 2026-12-19 — Removed leftover aurora files and hero grain noise, and matched the reference radial-gradient moon crescent and sky glow without eyebrow pill or grid boxes.
+
+- 2026-12-19 — Replaced gradient text on `#intro` with solid `var(--foreground)` to clear the Impeccable gradient-text finding.
+
+- 2026-12-19 — Implemented Linear-style word-by-word blur drop-in followed by planet rise, expanding sky/crescent glow, and lower card reveal, and increased hero gap so the card clears the inner radial glow.
+
+- 2026-12-19 — Updated the hero headline assertion in `web/tests/site.test.mjs` to match visible text across word-level animation spans.
+
+- 2026-12-19 — Prolonged the hero sky/crescent gradient expansion and showcase/metrics card entrance durations in `web/src/style.css`.
+
+- 2026-12-19 — Scaled all four hero entrance beats uniformly to 0.5x speed (2x durations and delays) in `web/src/style.css`.
+
+- 2026-12-19 — Adjusted the hero entrance animation pacing from 0.5x to 0.65x speed in `web/src/style.css`.
+
+- 2026-12-19 — Replaced the dash in the homepage `<title>` with a pipe separator in `web/src/pages/index.astro`.
+
+- 2026-12-19 — Added one-shot scroll-revealed footer choreography (staggered text columns and colophon first, followed by the interactive halftone wordmark canvas) plus Back-to-top hover/press feedback.
+
+- 2026-12-19 — Fixed mobile hero animation stalls by deferring `LazelExperience` to `client:idle`, switching mobile hero entrances and `.showcase` to composite-only `transform`/`opacity`, tightening the sky layer to `100vw`, and eliminating the dead visual gap before the planet glow.
+
+- 2026-12-19 — Switched `HalftoneWordmarkFooter` to `client:idle` with forced layout flush so its scroll reveal always triggers, and updated every copy button across the page and Workbench to swap its icon to a checkmark tick on copy.
+
+- 2026-12-19 — Highlighted the hero install command inside a recessed bordered well with emerald prompt/copied ring, and simplified copy toasts to concise single-line confirmations.
+
+- 2026-12-19 — Matched the `#install` command box to the hero's highlighted recessed command well with emerald `$` prompt and copied ring.
+
+- 2026-12-19 — Applied tactile press scale (`0.97`), fine-pointer directional arrow nudges, Replay icon spin, segmented tab transitions, benchmark row press response, and active pin scale across clickable components.
+
+
+- 2026-12-19 — Stripped `#section` hashes cleanly on page reload while preserving the user's exact scroll position via `sessionStorage` in `web/src/pages/index.astro` and `web/src/components/ui/lenis-scroll.tsx`.
