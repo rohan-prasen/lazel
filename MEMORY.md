@@ -373,3 +373,5 @@ Work began at `d95e4b8`. The Rust 2024 package used Clap for argument parsing an
 
 
 - 2026-12-19 — Stripped `#section` hashes cleanly on page reload while preserving the user's exact scroll position via `sessionStorage` in `web/src/pages/index.astro` and `web/src/components/ui/lenis-scroll.tsx`.
+
+- 2026-12-19 — Codified 11 session taste rules in `DESIGN.md`, pointed `AGENTS.md` to `DESIGN.md`, and added automated design-taste regression checks in `web/tests/site.test.mjs`.

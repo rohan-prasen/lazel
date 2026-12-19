@@ -7,6 +7,7 @@
   `ponytail:ponytail` when the host exposes the skill under that name.
 - Read [MEMORY.md](MEMORY.md) for the project history, release verification,
   and decisions that shape the current roadmap.
+- Before building or changing UI, read [DESIGN.md](DESIGN.md).
 - After each tool call or edit that changes the project, append one dated,
   high-level bullet to the `Change log` in root `MEMORY.md` before continuing.
   Summarize what changed in one sentence. An editing tool call and its log

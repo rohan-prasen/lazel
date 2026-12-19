@@ -153,3 +153,18 @@ test("interactive experience integrates Vaul wrapper, Workbench triggers, TOML c
   assert.match(docsGuide, /Getting Started/);
   assert.doesNotMatch(html, /[—–]/, "expected zero em-dashes or en-dashes on the landing page");
 });
+
+test("design taste checks enforce clean headings, hero clutter rules, and accessible copy ticks", () => {
+  const styleCss = readFileSync(new URL("../src/style.css", import.meta.url), "utf8");
+  assert.doesNotMatch(styleCss, /background-clip:\s*text/, "headings must not use gradient text fills");
+  assert.doesNotMatch(html, /class="[^"]*\bhero-(?:eyebrow|grid)\b/, "hero must not render eyebrow pills or decorative grids");
+
+  assert.match(html, /<symbol id="check-glyph"/, "landing page sprite must define #check-glyph for copy feedback");
+  const copyButtons = [...html.matchAll(/<button\b[^>]*(?:class="copy-btn"|data-hero-copy-install|data-copy-hero-cmd|data-copy-inline|data-copy-toml)[^>]*>[\s\S]*?<\/button>/g)];
+  assert.ok(copyButtons.length >= 6, `expected at least 6 static copy buttons, found ${copyButtons.length}`);
+  for (const [buttonHtml] of copyButtons) {
+    assert.match(buttonHtml, /#copy-glyph/, "every static copy button must render a <use href=\"#copy-glyph\"> target for tick swap");
+  }
+  const experienceSrc = readFileSync(new URL("../src/components/lazel-experience.tsx", import.meta.url), "utf8");
+  assert.match(experienceSrc, /#check-glyph/, "interactive copy handler must swap copy icons to #check-glyph");
+});
