@@ -271,3 +271,4 @@ Work began at `d95e4b8`. The Rust 2024 package used Clap for argument parsing an
 - 2026-12-19 — Updated `examples/mixed-language/verify.sh` to verify the new `lazel: summary` line alongside cache hit/miss events.
 - 2026-12-19 — Passed `cargo fmt --check`, strict Clippy, all 78 locked tests, `cargo build --locked`, and `examples/mixed-language/verify.sh` on macOS, completing Milestone 3 (`add-project-graph-affected-and-inspection`).
 - 2026-12-19 — Added regression tests for tampered cached logs, `--dry` text output with `--affected --filter`, and secret redaction in `--dry=json`.
+- 2026-12-19 — Bumped `Cargo.toml`, `Cargo.lock`, and `CHANGELOG.md` to `0.1.8` to prepare the `v0.1.8` release.

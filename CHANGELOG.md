@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.1.8]
 
 - Added explicit project dependencies (`[projects.<name>].depends_on`) with
   separate project-graph validation, `^task` dependency expansion across
