@@ -12,36 +12,57 @@ use sha2::{Digest, Sha256};
 use crate::workspace::Task;
 
 mod store;
-pub(crate) use store::LocalCache;
+pub(crate) use store::{CapturedLogs, LOG_LIMIT, LocalCache};
 
 pub(crate) struct CacheConfig {
     inputs: Vec<Pattern>,
     env: Vec<String>,
+    capture_logs: bool,
 }
 
 pub(crate) type TaskEnvironment = BTreeMap<String, Option<OsString>>;
 pub(crate) type Fingerprint = [u8; 32];
 
+pub(crate) fn parse_glob_patterns(inputs: &[String], label: &str) -> Result<Vec<Pattern>> {
+    inputs
+        .iter()
+        .map(|input| {
+            ensure!(
+                !input.contains(['\\', ':', '\0'])
+                    && input
+                        .split('/')
+                        .all(|part| !matches!(part, "" | "." | "..")),
+                "expected a relative {label} glob, got '{input}'"
+            );
+            ensure!(
+                !reserved(Path::new(input)),
+                "reserved {label} path '{input}'"
+            );
+            Pattern::new(input).with_context(|| format!("invalid {label} glob '{input}'"))
+        })
+        .collect()
+}
+
+pub(crate) fn match_options() -> MatchOptions {
+    MatchOptions {
+        case_sensitive: !cfg!(windows),
+        require_literal_separator: true,
+        require_literal_leading_dot: false,
+    }
+}
+
 impl CacheConfig {
-    pub fn new(enabled: bool, inputs: Vec<String>, env: Vec<String>) -> Result<Option<Self>> {
+    pub fn new(
+        enabled: bool,
+        inputs: Vec<String>,
+        env: Vec<String>,
+        capture_logs: bool,
+    ) -> Result<Option<Self>> {
         ensure!(
             !enabled || !inputs.is_empty(),
             "cacheable task requires inputs"
         );
-        let inputs = inputs
-            .iter()
-            .map(|input| {
-                ensure!(
-                    !input.contains(['\\', ':', '\0'])
-                        && input
-                            .split('/')
-                            .all(|part| !matches!(part, "" | "." | "..")),
-                    "expected a project-relative input glob, got '{input}'"
-                );
-                ensure!(!reserved(Path::new(input)), "reserved input path '{input}'");
-                Pattern::new(input).with_context(|| format!("invalid input glob '{input}'"))
-            })
-            .collect::<Result<Vec<_>>>()?;
+        let inputs = parse_glob_patterns(&inputs, "input")?;
         for name in &env {
             let mut chars = name.bytes();
             ensure!(
@@ -52,7 +73,15 @@ impl CacheConfig {
                 "invalid environment variable name '{name}'"
             );
         }
-        Ok(enabled.then_some(Self { inputs, env }))
+        Ok(enabled.then_some(Self {
+            inputs,
+            env,
+            capture_logs,
+        }))
+    }
+
+    pub fn capture_logs(&self) -> bool {
+        self.capture_logs
     }
 
     pub fn environment(&self) -> TaskEnvironment {
@@ -82,12 +111,13 @@ pub(crate) fn fingerprint(
     selector: &str,
     task: &Task,
     config: &CacheConfig,
+    workspace_inputs: &[Pattern],
     environment: &TaskEnvironment,
     dependencies: &[Fingerprint],
 ) -> Result<Fingerprint> {
     let mut hash = Sha256::new();
     for value in [
-        "lazel-task-v1",
+        "lazel-task-v2",
         env::consts::OS,
         env::consts::ARCH,
         selector,
@@ -100,6 +130,10 @@ pub(crate) fn fingerprint(
     for pattern in &config.inputs {
         field(&mut hash, pattern.as_str().as_bytes());
     }
+    field(&mut hash, &workspace_inputs.len().to_le_bytes());
+    for pattern in workspace_inputs {
+        field(&mut hash, pattern.as_str().as_bytes());
+    }
     field(&mut hash, &task.outputs.len().to_le_bytes());
     for output in &task.outputs {
         field(&mut hash, output.as_os_str().as_encoded_bytes());
@@ -110,7 +144,7 @@ pub(crate) fn fingerprint(
         field(&mut hash, result);
     }
 
-    let inputs = input_files(root, task, config)?;
+    let inputs = input_files(root, &task.project, &config.inputs, &task.outputs)?;
     field(&mut hash, &inputs.len().to_le_bytes());
     for input in inputs {
         let relative = task.project.join(&input);
@@ -120,6 +154,17 @@ pub(crate) fn fingerprint(
         field(&mut hash, input.as_os_str().as_encoded_bytes());
         field(&mut hash, &file_mode(&metadata).to_le_bytes());
         field(&mut hash, &file_digest(&root.join(relative))?);
+    }
+
+    let shared = input_files(root, Path::new(""), workspace_inputs, &[])?;
+    field(&mut hash, &shared.len().to_le_bytes());
+    for input in shared {
+        let metadata = checked_metadata(root, &input)?
+            .filter(Metadata::is_file)
+            .with_context(|| format!("workspace input '{}' disappeared", input.display()))?;
+        field(&mut hash, input.as_os_str().as_encoded_bytes());
+        field(&mut hash, &file_mode(&metadata).to_le_bytes());
+        field(&mut hash, &file_digest(&root.join(input))?);
     }
     Ok(hash.finalize().into())
 }
@@ -140,15 +185,16 @@ fn field(hash: &mut Sha256, value: &[u8]) {
     hash.update(value);
 }
 
-fn input_files(root: &Path, task: &Task, cache: &CacheConfig) -> Result<BTreeSet<PathBuf>> {
+fn input_files(
+    root: &Path,
+    base: &Path,
+    patterns: &[Pattern],
+    excluded_outputs: &[PathBuf],
+) -> Result<BTreeSet<PathBuf>> {
     let mut inputs = BTreeSet::new();
-    let options = MatchOptions {
-        case_sensitive: !cfg!(windows),
-        require_literal_separator: true,
-        require_literal_leading_dot: false,
-    };
-    let outputs: Vec<_> = task.outputs.iter().map(|path| path_key(path)).collect();
-    for pattern in &cache.inputs {
+    let options = match_options();
+    let outputs: Vec<_> = excluded_outputs.iter().map(|path| path_key(path)).collect();
+    for pattern in patterns {
         let parts = pattern.as_str().split('/');
         let prefix: PathBuf = parts
             .clone()
@@ -161,7 +207,7 @@ fn input_files(root: &Path, task: &Task, cache: &CacheConfig) -> Result<BTreeSet
         };
         let mut pending = vec![prefix];
         while let Some(path) = pending.pop() {
-            let relative = task.project.join(&path);
+            let relative = base.join(&path);
             let key = path_key(&path);
             if reserved(&relative) || outputs.iter().any(|output| key.starts_with(output)) {
                 continue;

@@ -14,12 +14,21 @@ use crate::workspace::Task;
 const STATE: &str = ".lazel";
 const RESTORING: &str = ".lazel/restoring";
 const MANIFEST: &str = "manifest.toml";
-const VERSION: u32 = 1;
+const VERSION: u32 = 2;
 const MANIFEST_LIMIT: usize = 8 * 1024 * 1024;
+pub(crate) const LOG_LIMIT: usize = 1024 * 1024;
 
 pub(crate) struct LocalCache<'a> {
     root: &'a Path,
     _lock: File,
+}
+
+#[derive(Default)]
+pub(crate) struct CapturedLogs {
+    pub stdout: Vec<u8>,
+    pub stdout_truncated: bool,
+    pub stderr: Vec<u8>,
+    pub stderr_truncated: bool,
 }
 
 #[derive(Deserialize, Serialize)]
@@ -30,6 +39,24 @@ struct Manifest {
     project: PathBuf,
     roots: Vec<PathBuf>,
     entries: Vec<Entry>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    logs: Option<LogsManifest>,
+}
+
+#[derive(Deserialize, Serialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+struct LogsManifest {
+    stdout: LogEntry,
+    stderr: LogEntry,
+}
+
+#[derive(Deserialize, Serialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+struct LogEntry {
+    file: String,
+    size: u64,
+    sha256: String,
+    truncated: bool,
 }
 
 #[derive(Deserialize, Serialize, PartialEq, Eq)]
@@ -109,6 +136,7 @@ impl<'a> LocalCache<'a> {
         task: &Task,
         outputs: &[PathBuf],
         key: &Fingerprint,
+        logs: Option<&CapturedLogs>,
     ) -> Result<Fingerprint> {
         let cache_root = Path::new(STATE).join("cache");
         let absolute_cache = self.root.join(&cache_root);
@@ -117,6 +145,15 @@ impl<'a> LocalCache<'a> {
         }
         let stage = tempfile::tempdir_in(&absolute_cache)?;
         let keys = hex(key);
+        let logs_manifest = if let Some(logs) = logs {
+            let logs_dir = stage.path().join("logs");
+            fs::create_dir(&logs_dir)?;
+            let stdout = write_log(&logs_dir, "stdout.log", &logs.stdout, logs.stdout_truncated)?;
+            let stderr = write_log(&logs_dir, "stderr.log", &logs.stderr, logs.stderr_truncated)?;
+            Some(LogsManifest { stdout, stderr })
+        } else {
+            None
+        };
         let manifest = Manifest {
             version: VERSION,
             key: keys.clone(),
@@ -128,6 +165,7 @@ impl<'a> LocalCache<'a> {
                 outputs,
                 &stage.path().join("payload"),
             )?,
+            logs: logs_manifest,
         };
         let encoded = toml::to_string(&manifest)?;
         ensure!(
@@ -150,10 +188,10 @@ impl<'a> LocalCache<'a> {
         task: &Task,
         outputs: &[PathBuf],
         key: &Fingerprint,
-    ) -> Result<Option<Fingerprint>> {
+    ) -> Result<Option<(Fingerprint, Option<CapturedLogs>)>> {
         let relative = Path::new(STATE).join("cache").join(hex(key));
         let prepared = self.prepare(&relative, &task.project, outputs, key);
-        let Some((stage, fingerprint)) = (match prepared {
+        let Some((stage, fingerprint, logs)) = (match prepared {
             Ok(result) => result,
             Err(error) => {
                 eprintln!("lazel: ignoring invalid cache entry: {error:#}");
@@ -169,7 +207,7 @@ impl<'a> LocalCache<'a> {
             fs::rename(stage.path(), &pending).context("could not begin cache restore")?;
             self.replace_outputs(&pending, &task.project, outputs)?;
         }
-        Ok(Some(fingerprint))
+        Ok(Some((fingerprint, logs)))
     }
 
     fn prepare(
@@ -178,7 +216,7 @@ impl<'a> LocalCache<'a> {
         project: &Path,
         outputs: &[PathBuf],
         key: &Fingerprint,
-    ) -> Result<Option<(tempfile::TempDir, Fingerprint)>> {
+    ) -> Result<Option<(tempfile::TempDir, Fingerprint, Option<CapturedLogs>)>> {
         if checked_metadata(self.root, entry)?.is_none() {
             return Ok(None);
         }
@@ -218,8 +256,20 @@ impl<'a> LocalCache<'a> {
             manifest.entries == verified,
             "cache artifact contents do not match manifest"
         );
+        let logs = if let Some(logs_manifest) = &manifest.logs {
+            let stdout = read_log(self.root, &entry.join("logs"), &logs_manifest.stdout)?;
+            let stderr = read_log(self.root, &entry.join("logs"), &logs_manifest.stderr)?;
+            Some(CapturedLogs {
+                stdout,
+                stdout_truncated: logs_manifest.stdout.truncated,
+                stderr,
+                stderr_truncated: logs_manifest.stderr.truncated,
+            })
+        } else {
+            None
+        };
         fs::write(stage.path().join(MANIFEST), &encoded)?;
-        Ok(Some((stage, result_fingerprint(key, &encoded))))
+        Ok(Some((stage, result_fingerprint(key, &encoded), logs)))
     }
 
     fn replace_outputs(&self, stage: &Path, project: &Path, outputs: &[PathBuf]) -> Result<()> {
@@ -275,6 +325,47 @@ impl<'a> LocalCache<'a> {
         fs::remove_dir_all(stage).context("could not clear completed cache restore")?;
         Ok(())
     }
+}
+
+fn write_log(dir: &Path, file: &str, bytes: &[u8], truncated: bool) -> Result<LogEntry> {
+    let bounded = &bytes[..bytes.len().min(LOG_LIMIT)];
+    let path = dir.join(file);
+    fs::write(&path, bounded)?;
+    let mut hash = Sha256::new();
+    hash.update(bounded);
+    let digest: Fingerprint = hash.finalize().into();
+    Ok(LogEntry {
+        file: file.to_owned(),
+        size: bounded.len() as u64,
+        sha256: hex(&digest),
+        truncated,
+    })
+}
+
+fn read_log(root: &Path, logs_dir: &Path, entry: &LogEntry) -> Result<Vec<u8>> {
+    ensure!(
+        matches!(entry.file.as_str(), "stdout.log" | "stderr.log"),
+        "invalid cached log filename"
+    );
+    ensure!(
+        entry.size <= LOG_LIMIT as u64,
+        "cached log exceeds size limit"
+    );
+    let relative = logs_dir.join(&entry.file);
+    let meta = checked_metadata(root, &relative)?
+        .filter(Metadata::is_file)
+        .context("missing cached log file")?;
+    ensure!(meta.len() == entry.size, "cached log size mismatch");
+    let mut bytes = Vec::with_capacity(entry.size as usize);
+    File::open(root.join(&relative))?
+        .take((LOG_LIMIT + 1) as u64)
+        .read_to_end(&mut bytes)?;
+    ensure!(bytes.len() as u64 == entry.size, "cached log size mismatch");
+    let mut hash = Sha256::new();
+    hash.update(&bytes);
+    let digest: Fingerprint = hash.finalize().into();
+    ensure!(hex(&digest) == entry.sha256, "cached log digest mismatch");
+    Ok(bytes)
 }
 
 struct Replacement {

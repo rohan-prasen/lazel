@@ -5,13 +5,22 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, anyhow, bail, ensure};
 use glob::Pattern;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 use crate::cache::{self, CacheConfig};
+
+#[derive(Deserialize, Default)]
+#[serde(deny_unknown_fields)]
+struct WorkspaceConfig {
+    #[serde(default)]
+    inputs: Vec<String>,
+}
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Config {
+    #[serde(default)]
+    workspace: WorkspaceConfig,
     projects: BTreeMap<String, ProjectConfig>,
 }
 
@@ -19,7 +28,13 @@ struct Config {
 #[serde(deny_unknown_fields)]
 struct ProjectConfig {
     dir: PathBuf,
+    #[serde(default)]
+    depends_on: Vec<String>,
     tasks: BTreeMap<String, TaskConfig>,
+}
+
+fn default_true() -> bool {
+    true
 }
 
 #[derive(Deserialize)]
@@ -38,6 +53,14 @@ struct TaskConfig {
     outputs: Vec<PathBuf>,
     #[serde(default)]
     env: Vec<String>,
+    #[serde(default = "default_true")]
+    capture_logs: bool,
+}
+
+pub(crate) struct Project {
+    pub relative: PathBuf,
+    pub depends_on: Vec<String>,
+    pub dependents: Vec<String>,
 }
 
 pub(crate) struct Task {
@@ -52,18 +75,46 @@ pub(crate) struct Task {
 
 pub(crate) struct Workspace {
     pub root: PathBuf,
+    pub workspace_inputs: Vec<Pattern>,
+    pub projects: BTreeMap<String, Project>,
     tasks: BTreeMap<String, Task>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize)]
+#[serde(rename_all = "kebab-case")]
+pub(crate) enum AffectedReason {
+    Direct,
+    Dependent,
+    SharedInput,
+    Fallback,
+}
+
+impl AffectedReason {
+    pub(crate) fn as_selection_reason(self) -> &'static str {
+        match self {
+            Self::Direct => "affected:direct",
+            Self::Dependent => "affected:dependent",
+            Self::SharedInput => "affected:shared-input",
+            Self::Fallback => "affected:fallback",
+        }
+    }
+}
+
+pub(crate) struct AffectedSelection {
+    pub projects: BTreeMap<String, AffectedReason>,
+    pub fallback_reason: Option<String>,
 }
 
 pub(crate) struct Plan<'a> {
     pub tasks: Vec<(&'a str, &'a Task)>,
+    pub reasons: Vec<Vec<String>>,
     dependents: Vec<Vec<usize>>,
     remaining: Vec<usize>,
     pub ready: BTreeSet<usize>,
 }
 
 impl<'a> Plan<'a> {
-    fn new(tasks: Vec<(&'a str, &'a Task)>) -> Self {
+    fn new(tasks: Vec<(&'a str, &'a Task)>, reasons: Vec<Vec<String>>) -> Self {
         let indices = tasks
             .iter()
             .enumerate()
@@ -83,6 +134,7 @@ impl<'a> Plan<'a> {
         }
         Self {
             tasks,
+            reasons,
             dependents,
             remaining,
             ready,
@@ -177,8 +229,14 @@ impl Workspace {
             )
         })?;
 
-        let mut tasks = BTreeMap::new();
+        let workspace_inputs =
+            cache::parse_glob_patterns(&config.workspace.inputs, "workspace input")?;
+
+        let mut projects = BTreeMap::new();
+        let mut raw_tasks = Vec::new();
+        let mut task_names = BTreeSet::new();
         let mut output_roots: Vec<(PathBuf, String)> = Vec::new();
+
         for (project, config) in config.projects {
             ensure!(valid_name(&project), "invalid project name '{project}'");
             ensure!(
@@ -205,6 +263,26 @@ impl Workspace {
             #[cfg(windows)]
             let dir = cmd_directory(&dir).with_context(|| format!("project '{project}'"))?;
 
+            let mut project_deps = Vec::new();
+            let mut seen_deps = BTreeSet::new();
+            for dep in config.depends_on {
+                ensure!(
+                    valid_name(&dep),
+                    "invalid project dependency '{dep}' for project '{project}'"
+                );
+                if seen_deps.insert(dep.clone()) {
+                    project_deps.push(dep);
+                }
+            }
+            projects.insert(
+                project.clone(),
+                Project {
+                    relative: relative.clone(),
+                    depends_on: project_deps,
+                    dependents: Vec::new(),
+                },
+            );
+
             for (name, task) in config.tasks {
                 let selector = format!("{project}:{name}");
                 ensure!(valid_name(&name), "invalid task name in '{selector}'");
@@ -216,7 +294,7 @@ impl Workspace {
                     !task.interactive || !task.cache,
                     "interactive task '{selector}' cannot enable caching"
                 );
-                let cache = CacheConfig::new(task.cache, task.inputs, task.env)
+                let cache = CacheConfig::new(task.cache, task.inputs, task.env, task.capture_logs)
                     .with_context(|| format!("task '{selector}'"))?;
                 let outputs = cache::normalize_outputs(task.outputs)
                     .with_context(|| format!("task '{selector}'"))?;
@@ -236,7 +314,9 @@ impl Workspace {
                         output_roots.push((key, selector.clone()));
                     }
                 }
-                tasks.insert(
+                task_names.insert(selector.clone());
+                raw_tasks.push((
+                    project.clone(),
                     selector,
                     Task {
                         dir: dir.clone(),
@@ -247,20 +327,54 @@ impl Workspace {
                         outputs,
                         cache,
                     },
-                );
+                ));
             }
         }
-        Ok(Self { root, tasks })
+
+        validate_project_graph(&mut projects)?;
+
+        let mut tasks = BTreeMap::new();
+        for (project, selector, mut task) in raw_tasks {
+            task.depends_on = expand_dependencies(
+                &project,
+                &selector,
+                &task.depends_on,
+                &projects,
+                &task_names,
+            )?;
+            tasks.insert(selector, task);
+        }
+
+        Ok(Self {
+            root,
+            workspace_inputs,
+            projects,
+            tasks,
+        })
     }
 
-    pub(crate) fn plan(&self, selectors: &[String], filter: Option<&str>) -> Result<Plan<'_>> {
+    pub(crate) fn plan(
+        &self,
+        selectors: &[String],
+        filter: Option<&str>,
+        affected: Option<&AffectedSelection>,
+    ) -> Result<Plan<'_>> {
         let filter = filter
             .map(|pattern| {
                 Pattern::new(pattern).with_context(|| format!("invalid project filter '{pattern}'"))
             })
             .transpose()?;
         let matches_filter = |project: &str| filter.as_ref().is_none_or(|p| p.matches(project));
+
         let mut roots = Vec::new();
+        let mut reason_map = BTreeMap::<&str, Vec<String>>::new();
+        fn add_reason<'a>(map: &mut BTreeMap<&'a str, Vec<String>>, name: &'a str, reason: String) {
+            let entry = map.entry(name).or_default();
+            if !entry.contains(&reason) {
+                entry.push(reason);
+            }
+        }
+
         for selector in selectors {
             if let Some((project, task)) = selector.split_once(':') {
                 ensure!(
@@ -271,28 +385,69 @@ impl Workspace {
                     .tasks
                     .get_key_value(selector)
                     .with_context(|| format!("unknown task '{selector}'"))?;
-                ensure!(
-                    matches_filter(project),
-                    "task '{selector}' does not match the project filter"
-                );
+                if let Some(affected) = affected {
+                    if !matches_filter(project) {
+                        continue;
+                    }
+                    let Some(&reason) = affected.projects.get(project) else {
+                        continue;
+                    };
+                    add_reason(
+                        &mut reason_map,
+                        name.as_str(),
+                        reason.as_selection_reason().to_owned(),
+                    );
+                } else {
+                    ensure!(
+                        matches_filter(project),
+                        "task '{selector}' does not match the project filter"
+                    );
+                    add_reason(&mut reason_map, name.as_str(), "requested".to_owned());
+                }
                 roots.push((name, task));
             } else {
                 ensure!(
                     valid_name(selector),
                     "invalid task selector '{selector}': expected task or project:task"
                 );
-                let previous = roots.len();
-                roots.extend(self.tasks.iter().filter(|(name, _)| {
+                let any_in_workspace = self.tasks.keys().any(|name| {
                     name.split_once(':')
-                        .is_some_and(|(project, task)| task == selector && matches_filter(project))
-                }));
-                ensure!(roots.len() > previous, "no tasks match '{selector}'");
+                        .is_some_and(|(_, task)| task == selector)
+                });
+                ensure!(any_in_workspace, "no tasks match '{selector}'");
+
+                let previous = roots.len();
+                for (name, task) in &self.tasks {
+                    let Some((project, task_name)) = name.split_once(':') else {
+                        continue;
+                    };
+                    if task_name != selector || !matches_filter(project) {
+                        continue;
+                    }
+                    if let Some(affected) = affected {
+                        let Some(&reason) = affected.projects.get(project) else {
+                            continue;
+                        };
+                        add_reason(
+                            &mut reason_map,
+                            name.as_str(),
+                            reason.as_selection_reason().to_owned(),
+                        );
+                    } else {
+                        add_reason(&mut reason_map, name.as_str(), "requested".to_owned());
+                    }
+                    roots.push((name, task));
+                }
+                if affected.is_none() {
+                    ensure!(roots.len() > previous, "no tasks match '{selector}'");
+                }
                 roots[previous..].sort_unstable_by_key(|(name, _)| name.split(':').next());
             }
         }
+
         let mut visits = BTreeMap::new();
         let mut order = Vec::new();
-        for (name, task) in roots {
+        for (name, task) in &roots {
             self.visit(name, task, &mut visits, &mut order)?;
         }
 
@@ -302,7 +457,25 @@ impl Workspace {
             self.visit(name, task, &mut visits, &mut order)?;
         }
         order.truncate(requested);
-        Ok(Plan::new(order))
+
+        // Mark prerequisites that were pulled in by selected tasks.
+        for (_, task) in &order {
+            for dep in &task.depends_on {
+                if let Some((dep_name, _)) = self.tasks.get_key_value(dep.as_str()) {
+                    add_reason(
+                        &mut reason_map,
+                        dep_name.as_str(),
+                        "prerequisite".to_owned(),
+                    );
+                }
+            }
+        }
+
+        let reasons = order
+            .iter()
+            .map(|(name, _)| reason_map.remove(name).unwrap_or_default())
+            .collect();
+        Ok(Plan::new(order, reasons))
     }
 
     fn visit<'a>(
@@ -348,6 +521,143 @@ impl Workspace {
             }
         }
         Ok(())
+    }
+}
+
+fn validate_project_graph(projects: &mut BTreeMap<String, Project>) -> Result<()> {
+    let mut reverse = BTreeMap::<String, Vec<String>>::new();
+    for (name, project) in projects.iter() {
+        for dep in &project.depends_on {
+            ensure!(
+                projects.contains_key(dep),
+                "unknown project dependency '{dep}' for project '{name}'"
+            );
+            ensure!(dep != name, "project dependency cycle: {name} -> {name}");
+            reverse.entry(dep.clone()).or_default().push(name.clone());
+        }
+    }
+
+    let mut visits = BTreeMap::<&str, Visit>::new();
+    for root in projects.keys() {
+        if visits.contains_key(root.as_str()) {
+            continue;
+        }
+        visits.insert(root.as_str(), Visit::Visiting);
+        let mut stack = vec![(root.as_str(), projects[root].depends_on.iter())];
+        while let Some((name, deps)) = stack.last_mut() {
+            let Some(dep) = deps.next().map(String::as_str) else {
+                visits.insert(*name, Visit::Visited);
+                stack.pop();
+                continue;
+            };
+            match visits.get(dep) {
+                Some(Visit::Visited) => {}
+                Some(Visit::Visiting) => {
+                    let cycle = stack
+                        .iter()
+                        .map(|(name, _)| *name)
+                        .skip_while(|name| *name != dep)
+                        .chain(std::iter::once(dep))
+                        .collect::<Vec<_>>()
+                        .join(" -> ");
+                    bail!("project dependency cycle: {cycle}");
+                }
+                None => {
+                    visits.insert(dep, Visit::Visiting);
+                    stack.push((dep, projects[dep].depends_on.iter()));
+                }
+            }
+        }
+    }
+
+    for (dep, dependents) in reverse {
+        if let Some(project) = projects.get_mut(&dep) {
+            project.dependents = dependents;
+        }
+    }
+    Ok(())
+}
+
+fn expand_dependencies(
+    project: &str,
+    selector: &str,
+    raw: &[String],
+    projects: &BTreeMap<String, Project>,
+    task_names: &BTreeSet<String>,
+) -> Result<Vec<String>> {
+    let mut expanded = Vec::new();
+    let mut seen = BTreeSet::new();
+
+    for dep in raw {
+        if let Some(target_task) = dep.strip_prefix('^') {
+            ensure!(
+                valid_name(target_task),
+                "invalid dependency '{dep}' for task '{selector}'"
+            );
+            let mut visited = BTreeSet::new();
+            expand_caret(
+                project,
+                target_task,
+                projects,
+                task_names,
+                &mut visited,
+                &mut seen,
+                &mut expanded,
+            );
+        } else if let Some((dep_project, dep_task)) = dep.split_once(':') {
+            ensure!(
+                valid_name(dep_project) && valid_name(dep_task),
+                "invalid dependency '{dep}' for task '{selector}'"
+            );
+            if seen.insert(dep.clone()) {
+                expanded.push(dep.clone());
+            }
+        } else {
+            ensure!(
+                valid_name(dep),
+                "invalid dependency '{dep}' for task '{selector}'"
+            );
+            let qualified = format!("{project}:{dep}");
+            if seen.insert(qualified.clone()) {
+                expanded.push(qualified);
+            }
+        }
+    }
+    Ok(expanded)
+}
+
+fn expand_caret<'a>(
+    project: &'a str,
+    target_task: &str,
+    projects: &'a BTreeMap<String, Project>,
+    task_names: &BTreeSet<String>,
+    visited: &mut BTreeSet<&'a str>,
+    seen: &mut BTreeSet<String>,
+    expanded: &mut Vec<String>,
+) {
+    let Some(info) = projects.get(project) else {
+        return;
+    };
+    for dep in &info.depends_on {
+        if !visited.insert(dep.as_str()) {
+            continue;
+        }
+        let candidate = format!("{dep}:{target_task}");
+        if task_names.contains(&candidate) {
+            if seen.insert(candidate.clone()) {
+                expanded.push(candidate);
+            }
+        } else {
+            expand_caret(
+                dep.as_str(),
+                target_task,
+                projects,
+                task_names,
+                visited,
+                seen,
+                expanded,
+            );
+        }
     }
 }
 

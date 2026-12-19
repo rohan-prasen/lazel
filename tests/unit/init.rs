@@ -237,7 +237,7 @@ fn every_rendered_template_loads_cleanly_and_includes_caching_hints() {
         for &(task_name, expected_command) in expected_tasks {
             let selector = format!("demo_app:{task_name}");
             let plan = workspace
-                .plan(std::slice::from_ref(&selector), None)
+                .plan(std::slice::from_ref(&selector), None, None)
                 .unwrap();
             assert_eq!(plan.tasks.len(), 1);
             let (name, task) = plan.tasks[0];
@@ -267,7 +267,7 @@ fn every_rendered_template_loads_cleanly_and_includes_caching_hints() {
         fs::write(dir.path().join("lazel.toml"), &uncommented).unwrap();
         let cached = workspace::Workspace::load(dir.path()).unwrap();
         let first_selector = format!("demo_app:{}", expected_tasks[0].0);
-        let plan = cached.plan(&[first_selector], None).unwrap();
+        let plan = cached.plan(&[first_selector], None, None).unwrap();
         assert!(plan.tasks[0].1.cache.is_some());
     }
 }
