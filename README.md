@@ -77,19 +77,21 @@ Place `lazel.toml` at the workspace root. Lazel uses the nearest config it finds
 
 ### Initialize a starter config
 
-Run `lazel init` to generate a starter `lazel.toml` for the language detected in the target directory (defaulting to the current working directory):
+Run `lazel init` from your workspace root. It finds projects there and in subdirectories and writes one starter `lazel.toml` at the root, even when the workspace uses multiple languages.
 
 ```sh
-lazel init
-lazel init ./services/api
-lazel init --lang ts
-lazel init --force
+lazel init                         # Discover projects from the current directory
+lazel init ./services/api           # Use a different target directory
+lazel init --lang ts                # Generate only a root JS/TS starter
+lazel run --dry=json test           # Inspect the test plan without running recipes
 ```
 
-- `lazel init` inspects only direct entries in the target root directory for Rust (`Cargo.toml`), JavaScript/TypeScript (`package.json`), Python (`pyproject.toml`, `setup.py`, `requirements.txt`), and Go (`go.mod`).
-- For JavaScript/TypeScript, root lockfiles choose the package manager (`pnpm-lock.yaml`, `yarn.lock`, `bun.lock`/`bun.lockb`, defaulting to `npm`). For Python, `uv.lock` and `poetry.lock` prefix commands with `uv run` or `poetry run`.
-- If multiple root languages are detected, pass `--lang <rust|js|python|go|generic>` (aliases `ts`, `javascript`, `typescript`, `node`, and `py` are also accepted). If no supported language is found, Lazel writes a `generic` starter config and prints a notice on stderr.
-- Generated tasks run uncached by default with commented caching hints (`cache`, `inputs`, `outputs`, `env`) and a reminder to add `.lazel/` to `.gitignore` once caching is enabled. `lazel init` writes only `lazel.toml`, refuses to overwrite an existing file without `--force`, and warns on stderr if an ancestor directory already contains a `lazel.toml`.
+- Discovery looks for Rust (`Cargo.toml`), JavaScript/TypeScript (`package.json`), Python (`pyproject.toml`, `setup.py`, `requirements.txt`), and Go (`go.mod`). JS and TS share a template. A directory with markers for several ecosystems gets a project per ecosystem.
+- The scan skips hidden directories, `node_modules`, `target`, `venv`, `__pycache__`, `dist`, `build`, linked directories, and subtrees with their own Git checkout or `lazel.toml`. If no projects match, init writes a generic starter and prints a notice.
+- JS/TS and Python starters use the nearest recognized lockfile between each project and the target root. In the same directory, JS/TS checks pnpm, Yarn, Bun, then npm. Python checks uv, then Poetry. Without a match, the starters use npm or invoke the Python tools directly.
+- Use `--lang <rust|js|python|go|generic>` to skip discovery and generate one root template, using only root lockfiles. The aliases `ts`, `javascript`, `typescript`, `node`, and `py` are also accepted.
+
+Review the generated project directories and tasks before running them. Init does not verify package scripts, install tools, or infer dependencies. Tasks start uncached, with commented caching hints. Init writes only `lazel.toml`, refuses to overwrite it without `--force`, and warns if an ancestor already has a config.
 
 ```toml
 [projects.generator]

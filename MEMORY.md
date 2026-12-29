@@ -381,3 +381,49 @@ Work began at `d95e4b8`. The Rust 2024 package used Clap for argument parsing an
 - 2026-12-29 — Added `.impeccable/config.json` to the web app, waiving the `em-dash-overuse` advisory: it was flagging the project's own `--flag` CLI syntax (`--affected`, `--filter`, etc.), not real em-dashes.
 
 - 2026-12-29 — Tried a WebGL "Waves" shader background behind `HalftoneWordmarkFooter`; reverted after it washed out link/legal text contrast and looked bad against the monochrome theme even after dimming. No shader in the footer.
+
+- 2026-12-29 — Scaffolded the OpenSpec change for automatic mixed-language workspace initialization.
+
+- 2026-12-29 — Wrote the proposal for one root config with automatic project discovery and a single-template override.
+
+- 2026-12-29 — Specified workspace discovery boundaries, tooling precedence, starter output, and compatibility behavior.
+
+- 2026-12-29 — Documented deterministic project discovery, template reuse, and safe one-file publishing for mixed init.
+
+- 2026-12-29 — Added implementation tasks and an isolated mixed-repository regression and dry-run verification plan.
+
+- 2026-12-29 — Implemented mixed-project discovery, per-project tooling, deterministic rendering, and single-config generation.
+
+- 2026-12-29 — Added unit coverage for discovery boundaries, manifest deduplication, and nearest-lockfile precedence.
+
+- 2026-12-29 — Added a mixed-root CLI regression with nested JS and TS projects, stable output, and recipe-free plan verification.
+
+- 2026-12-29 — Formatted the mixed-workspace init implementation and tests.
+
+- 2026-12-29 — Updated init help to describe root config generation and the single-template override.
+
+- 2026-12-29 — Documented automatic init discovery, tooling hints, and config review before running tasks.
+
+- 2026-12-29 — Added the mixed-language init behavior to the changelog.
+
+- 2026-12-29 — Verified mixed init implementation task 1.1 with the focused tests and updated its OpenSpec status.
+
+- 2026-12-29 — Verified mixed init implementation task 1.2 with the focused tests and updated its OpenSpec status.
+
+- 2026-12-29 — Verified mixed init implementation task 2.1 with the focused tests and updated its OpenSpec status.
+
+- 2026-12-29 — Verified mixed init implementation task 2.2 with the focused tests and updated its OpenSpec status.
+
+- 2026-12-29 — Verified mixed init implementation task 2.3 with the focused tests and updated its OpenSpec status.
+
+- 2026-12-29 — Checked the rebuilt init help against the updated README and changelog.
+
+- 2026-12-29 — Verified formatting, locked Clippy, tests, build, and the mixed-language example on macOS; native Linux and Windows checks were not run.
+
+- 2026-12-29 — Constrained release tag triggers to minor and patch components from 0 through 99.
+
+- 2026-12-29 — Bumped the Lazel package version to 0.1.9.
+
+- 2026-12-29 — Aligned the lockfile package version with 0.1.9.
+
+- 2026-12-29 — Recorded the mixed-language init changes under release 0.1.9.
