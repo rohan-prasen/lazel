@@ -419,3 +419,5 @@ Work began at `d95e4b8`. The Rust 2024 package used Clap for argument parsing an
 - 2026-12-29 — Checked the rebuilt init help against the updated README and changelog.
 
 - 2026-12-29 — Verified formatting, locked Clippy, tests, build, and the mixed-language example on macOS; native Linux and Windows checks were not run.
+
+- 2026-12-29 — Constrained release tag triggers to minor and patch components from 0 through 99.
