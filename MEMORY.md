@@ -379,3 +379,5 @@ Work began at `d95e4b8`. The Rust 2024 package used Clap for argument parsing an
 - 2026-12-29 — Added a sliding highlight cursor to the masthead's `.main-nav` pill bar (CSS `transform`/`opacity` transition plus a small inline script, no new dependency) in `web/src/pages/index.astro` and `web/src/style.css`.
 
 - 2026-12-29 — Added `.impeccable/config.json` to the web app, waiving the `em-dash-overuse` advisory: it was flagging the project's own `--flag` CLI syntax (`--affected`, `--filter`, etc.), not real em-dashes.
+
+- 2026-12-29 — Tried a WebGL "Waves" shader background behind `HalftoneWordmarkFooter`; reverted after it washed out link/legal text contrast and looked bad against the monochrome theme even after dimming. No shader in the footer.
