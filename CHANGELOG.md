@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.1.9]
 
 - `lazel init` now discovers Rust, JS/TS, Python, and Go projects at the
   workspace root and below it, and generates one root `lazel.toml`.
