@@ -201,8 +201,23 @@ const comparisonRows = [
           </a>
 
           <nav class="main-nav" aria-label="Primary">
+            <span class="nav-cursor" aria-hidden="true"></span>
             {navigation.map(([title, href]) => <a href={href}>{title}</a>)}
           </nav>
+          <script>
+            const slideNav = document.querySelector<HTMLElement>(".main-nav")!;
+            const navCursor = slideNav.querySelector<HTMLElement>(".nav-cursor")!;
+            const navLinks = slideNav.querySelectorAll<HTMLAnchorElement>("a");
+            const placeCursor = (link: HTMLAnchorElement) => {
+              navCursor.style.left = `${link.offsetLeft}px`;
+              navCursor.style.width = `${link.offsetWidth}px`;
+              navCursor.style.opacity = "1";
+            };
+            navLinks.forEach((link) => link.addEventListener("mouseenter", () => placeCursor(link)));
+            slideNav.addEventListener("mouseleave", () => {
+              navCursor.style.opacity = "0";
+            });
+          </script>
           <button type="button" class="menu-toggle" popovertarget="mobile-nav">
             Menu
             <svg class="icon" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 6h14M2 12h14" /></svg>
