@@ -24,12 +24,12 @@ struct Cli {
 
 #[derive(Debug, Subcommand)]
 enum Commands {
-    /// Initialize a starter lazel.toml for a project
+    /// Discover projects and generate a starter lazel.toml at the workspace root
     Init {
         /// Target directory to initialize (defaults to the current directory)
         #[arg(value_name = "PATH")]
         path: Option<PathBuf>,
-        /// Language template to generate instead of auto-detecting
+        /// Generate one root language template instead of discovering projects
         #[arg(long, value_enum, value_name = "LANG")]
         lang: Option<InitLanguage>,
         /// Overwrite an existing lazel.toml file

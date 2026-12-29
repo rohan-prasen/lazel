@@ -1,3 +1,4 @@
+use std::collections::HashSet;
 use std::env;
 use std::fs::{self, File, Metadata};
 use std::io::{ErrorKind, Write};
@@ -84,9 +85,15 @@ pub fn execute(path: Option<&Path>, lang: Option<InitLanguage>, force: bool) -> 
     let dir = resolve_target_dir(path)?;
     let dest = dir.join("lazel.toml");
     let existing = inspect_destination(&dest, force)?;
-    let (template, fell_back_to_generic) = resolve_template(&dir, lang)?;
-    let project = project_name_from_dir(&dir);
-    let contents = render_config(&project, template);
+    let mut discovered = match lang {
+        Some(language) => vec![(dir.clone(), language)],
+        None => discover_projects(&dir)?,
+    };
+    let fell_back_to_generic = discovered.is_empty();
+    if fell_back_to_generic {
+        discovered.push((dir.clone(), InitLanguage::Generic));
+    }
+    let (contents, projects) = render_config(&dir, &discovered)?;
 
     write_config(&dir, &dest, &contents, existing)?;
 
@@ -103,12 +110,16 @@ pub fn execute(path: Option<&Path>, lang: Option<InitLanguage>, force: bool) -> 
             dest.display()
         );
     }
-    println!(
-        "Created {} ({}, project '{}').",
-        dest.display(),
-        template.label(),
-        project
-    );
+    if let [(name, template)] = projects.as_slice() {
+        println!(
+            "Created {} ({}, project '{}').",
+            dest.display(),
+            template.label(),
+            name
+        );
+    } else {
+        println!("Created {} ({} projects).", dest.display(), projects.len());
+    }
     Ok(0)
 }
 
@@ -152,17 +163,24 @@ fn check_regular_file(path: &Path, metadata: &Metadata) -> Result<()> {
         "refusing to overwrite '{}': expected a regular file",
         path.display()
     );
-    #[cfg(windows)]
-    {
-        use std::os::windows::fs::MetadataExt;
-        const FILE_ATTRIBUTE_REPARSE_POINT: u32 = 0x400;
-        ensure!(
-            metadata.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT == 0,
-            "refusing to overwrite '{}': must not be a reparse point",
-            path.display()
-        );
-    }
+    ensure!(
+        !is_reparse_point(metadata),
+        "refusing to overwrite '{}': must not be a reparse point",
+        path.display()
+    );
     Ok(())
+}
+
+#[cfg(windows)]
+fn is_reparse_point(metadata: &Metadata) -> bool {
+    use std::os::windows::fs::MetadataExt;
+    const FILE_ATTRIBUTE_REPARSE_POINT: u32 = 0x400;
+    metadata.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT != 0
+}
+
+#[cfg(not(windows))]
+fn is_reparse_point(_: &Metadata) -> bool {
+    false
 }
 
 fn write_config(dir: &Path, dest: &Path, contents: &str, existing: Option<Metadata>) -> Result<()> {
@@ -222,13 +240,49 @@ fn find_ancestor_config(dir: &Path) -> Option<PathBuf> {
     None
 }
 
-fn render_config(project: &str, template: Template) -> String {
+fn render_config(
+    root: &Path,
+    discovered: &[(PathBuf, InitLanguage)],
+) -> Result<(String, Vec<(String, Template)>)> {
+    let mut contents = format!("{CONFIG_HEADER}\n");
+    let mut used_names = HashSet::new();
+    let mut projects = Vec::with_capacity(discovered.len());
+    for (dir, language) in discovered {
+        let relative = dir.strip_prefix(root)?;
+        let relative = if relative.as_os_str().is_empty() {
+            "."
+        } else {
+            relative
+                .to_str()
+                .with_context(|| format!("project path '{}' is not valid UTF-8", dir.display()))?
+        };
+        let base = project_name_from_dir(dir);
+        let mut name = base.clone();
+        if !used_names.insert(name.clone()) {
+            let with_language = format!("{base}-{}", language.as_str());
+            name.clone_from(&with_language);
+            let mut suffix = 2;
+            while !used_names.insert(name.clone()) {
+                name = format!("{with_language}-{suffix}");
+                suffix += 1;
+            }
+        }
+        let template = template_for(dir, root, *language)?;
+        contents.push('\n');
+        contents.push_str(&render_project(&name, relative, template));
+        projects.push((name, template));
+    }
+    Ok((contents, projects))
+}
+
+fn render_project(project: &str, dir: &str, template: Template) -> String {
     debug_assert!(workspace::valid_name(project));
-    let body = match template {
+    let dir = toml::Value::String(dir.to_owned());
+    match template {
         Template::Rust => format!(
             "\
 [projects.{project}]
-dir = \".\"
+dir = {dir}
 
 [projects.{project}.tasks.build]
 command = \"cargo build\"
@@ -272,7 +326,7 @@ command = \"cargo clippy --all-targets\"
             format!(
                 "\
 [projects.{project}]
-dir = \".\"
+dir = {dir}
 
 [projects.{project}.tasks.build]
 command = \"{build}\"
@@ -315,7 +369,7 @@ command = \"{lint}\"
             format!(
                 "\
 [projects.{project}]
-dir = \".\"
+dir = {dir}
 
 [projects.{project}.tasks.test]
 command = \"{test}\"
@@ -335,7 +389,7 @@ command = \"{lint}\"
         Template::Go => format!(
             "\
 [projects.{project}]
-dir = \".\"
+dir = {dir}
 
 [projects.{project}.tasks.build]
 command = \"go build ./...\"
@@ -360,7 +414,7 @@ command = \"go vet ./...\"
         Template::Generic => format!(
             "\
 [projects.{project}]
-dir = \".\"
+dir = {dir}
 
 [projects.{project}.tasks.build]
 command = \"echo Configure your build command in lazel.toml\"
@@ -374,88 +428,131 @@ command = \"echo Configure your test command in lazel.toml\"
 # depends_on = [\"{project}:build\"]
 "
         ),
-    };
-    format!("{CONFIG_HEADER}\n\n{body}")
+    }
 }
 
-fn has_file(dir: &Path, name: &str) -> bool {
-    fs::metadata(dir.join(name)).is_ok_and(|metadata| metadata.is_file())
+fn entry_metadata(path: &Path) -> Result<Option<Metadata>> {
+    match fs::symlink_metadata(path) {
+        Ok(metadata) => Ok(Some(metadata)),
+        Err(error) if error.kind() == ErrorKind::NotFound => Ok(None),
+        Err(error) => Err(error).with_context(|| format!("could not inspect '{}'", path.display())),
+    }
 }
 
-fn detect_languages(dir: &Path) -> Vec<InitLanguage> {
+fn has_file(dir: &Path, name: &str) -> Result<bool> {
+    Ok(entry_metadata(&dir.join(name))?
+        .is_some_and(|metadata| metadata.is_file() && !is_reparse_point(&metadata)))
+}
+
+fn detect_languages(dir: &Path) -> Result<Vec<InitLanguage>> {
+    let markers: &[(InitLanguage, &[&str])] = &[
+        (InitLanguage::Rust, &["Cargo.toml"]),
+        (InitLanguage::Js, &["package.json"]),
+        (
+            InitLanguage::Python,
+            &["pyproject.toml", "setup.py", "requirements.txt"],
+        ),
+        (InitLanguage::Go, &["go.mod"]),
+    ];
     let mut detected = Vec::new();
-    if has_file(dir, "Cargo.toml") {
-        detected.push(InitLanguage::Rust);
-    }
-    if has_file(dir, "package.json") {
-        detected.push(InitLanguage::Js);
-    }
-    if ["pyproject.toml", "setup.py", "requirements.txt"]
-        .into_iter()
-        .any(|marker| has_file(dir, marker))
-    {
-        detected.push(InitLanguage::Python);
-    }
-    if has_file(dir, "go.mod") {
-        detected.push(InitLanguage::Go);
-    }
-    detected
-}
-
-fn detect_js_manager(dir: &Path) -> JsPackageManager {
-    if has_file(dir, "pnpm-lock.yaml") {
-        JsPackageManager::Pnpm
-    } else if has_file(dir, "yarn.lock") {
-        JsPackageManager::Yarn
-    } else if has_file(dir, "bun.lock") {
-        JsPackageManager::Bun("bun.lock")
-    } else if has_file(dir, "bun.lockb") {
-        JsPackageManager::Bun("bun.lockb")
-    } else {
-        JsPackageManager::Npm
-    }
-}
-
-fn detect_python_runner(dir: &Path) -> PythonRunner {
-    if has_file(dir, "uv.lock") {
-        PythonRunner::Uv
-    } else if has_file(dir, "poetry.lock") {
-        PythonRunner::Poetry
-    } else {
-        PythonRunner::Direct
-    }
-}
-
-fn template_for(dir: &Path, language: InitLanguage) -> Template {
-    match language {
-        InitLanguage::Rust => Template::Rust,
-        InitLanguage::Js => Template::Js(detect_js_manager(dir)),
-        InitLanguage::Python => Template::Python(detect_python_runner(dir)),
-        InitLanguage::Go => Template::Go,
-        InitLanguage::Generic => Template::Generic,
-    }
-}
-
-fn resolve_template(dir: &Path, override_lang: Option<InitLanguage>) -> Result<(Template, bool)> {
-    if let Some(language) = override_lang {
-        return Ok((template_for(dir, language), false));
-    }
-    let detected = detect_languages(dir);
-    match detected.as_slice() {
-        [] => Ok((Template::Generic, true)),
-        [language] => Ok((template_for(dir, *language), false)),
-        multiple => {
-            let names = multiple
-                .iter()
-                .map(|language| language.as_str())
-                .collect::<Vec<_>>()
-                .join(", ");
-            bail!(
-                "multiple languages detected in '{}': {names}; pass --lang <language> to choose one",
-                dir.display()
-            );
+    for &(language, names) in markers {
+        for name in names {
+            if has_file(dir, name)? {
+                detected.push(language);
+                break;
+            }
         }
     }
+    Ok(detected)
+}
+
+fn discover_projects(root: &Path) -> Result<Vec<(PathBuf, InitLanguage)>> {
+    let mut pending = vec![root.to_path_buf()];
+    let mut projects = Vec::new();
+    while let Some(dir) = pending.pop() {
+        if dir != root
+            && (entry_metadata(&dir.join(".git"))?.is_some()
+                || entry_metadata(&dir.join("lazel.toml"))?.is_some())
+        {
+            continue;
+        }
+        projects.extend(
+            detect_languages(&dir)?
+                .into_iter()
+                .map(|lang| (dir.clone(), lang)),
+        );
+        let context = || format!("could not read directory '{}'", dir.display());
+        for entry in fs::read_dir(&dir).with_context(context)? {
+            let entry = entry.with_context(context)?;
+            let name = entry.file_name();
+            let name = name.to_string_lossy();
+            if name.starts_with('.')
+                || matches!(
+                    name.as_ref(),
+                    "node_modules" | "target" | "venv" | "__pycache__" | "dist" | "build"
+                )
+            {
+                continue;
+            }
+            let path = entry.path();
+            let metadata = entry
+                .metadata()
+                .with_context(|| format!("could not inspect '{}'", path.display()))?;
+            if metadata.is_dir() && !is_reparse_point(&metadata) {
+                pending.push(path);
+            }
+        }
+    }
+    projects.sort_by(|a, b| a.0.cmp(&b.0));
+    Ok(projects)
+}
+
+fn nearest_lockfile<T: Copy>(
+    dir: &Path,
+    root: &Path,
+    lockfiles: &[(&str, T)],
+    fallback: T,
+) -> Result<T> {
+    for ancestor in dir.ancestors() {
+        for &(lockfile, tool) in lockfiles {
+            if has_file(ancestor, lockfile)? {
+                return Ok(tool);
+            }
+        }
+        if ancestor == root {
+            break;
+        }
+    }
+    Ok(fallback)
+}
+
+fn template_for(dir: &Path, root: &Path, language: InitLanguage) -> Result<Template> {
+    Ok(match language {
+        InitLanguage::Rust => Template::Rust,
+        InitLanguage::Js => Template::Js(nearest_lockfile(
+            dir,
+            root,
+            &[
+                ("pnpm-lock.yaml", JsPackageManager::Pnpm),
+                ("yarn.lock", JsPackageManager::Yarn),
+                ("bun.lock", JsPackageManager::Bun("bun.lock")),
+                ("bun.lockb", JsPackageManager::Bun("bun.lockb")),
+                ("package-lock.json", JsPackageManager::Npm),
+            ],
+            JsPackageManager::Npm,
+        )?),
+        InitLanguage::Python => Template::Python(nearest_lockfile(
+            dir,
+            root,
+            &[
+                ("uv.lock", PythonRunner::Uv),
+                ("poetry.lock", PythonRunner::Poetry),
+            ],
+            PythonRunner::Direct,
+        )?),
+        InitLanguage::Go => Template::Go,
+        InitLanguage::Generic => Template::Generic,
+    })
 }
 
 fn project_name_from_dir(dir: &Path) -> String {

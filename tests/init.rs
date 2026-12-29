@@ -26,10 +26,8 @@ fn assert_error(output: &Output, expected_stderr: &str) {
 fn initializes_current_directory_and_sanitizes_project_name() {
     let root = tempfile::tempdir().unwrap();
     let project = root.path().join("My.Cool App");
-    let nested = project.join("web");
-    fs::create_dir_all(&nested).unwrap();
+    fs::create_dir(&project).unwrap();
     fs::write(project.join("Cargo.toml"), "[package]\nname = \"demo\"\n").unwrap();
-    fs::write(nested.join("package.json"), "{}").unwrap();
 
     let output = lazel_init(&project, &[]);
     assert!(output.status.success(), "{output:?}");
@@ -88,7 +86,73 @@ fn rejects_missing_and_non_directory_paths() {
 }
 
 #[test]
-fn fails_on_multiple_root_languages_and_supports_lang_aliases_and_lockfiles() {
+fn writes_one_loadable_config_for_a_mixed_workspace() {
+    let root = tempfile::tempdir().unwrap();
+    let dir = root.path().join("hybrid");
+    let fixtures = [
+        ("", "Cargo.toml"),
+        ("", "pyproject.toml"),
+        ("", "requirements.txt"),
+        ("", "pnpm-lock.yaml"),
+        ("", "uv.lock"),
+        ("apps/ui", "package.json"),
+        ("apps/ui", "tsconfig.json"),
+        ("apps/Space ü", "package.json"),
+        ("packages/ui", "package.json"),
+        ("packages/ui", "package-lock.json"),
+        ("packages/api", "pyproject.toml"),
+    ];
+    for (relative, name) in fixtures {
+        let project = dir.join(relative);
+        fs::create_dir_all(&project).unwrap();
+        fs::write(project.join(name), "").unwrap();
+    }
+    let output = lazel_init(&dir, &[]);
+    assert!(output.status.success(), "{output:?}");
+    assert!(output.stderr.is_empty(), "{output:?}");
+    assert!(String::from_utf8_lossy(&output.stdout).contains("6 projects"));
+
+    let config = fs::read_to_string(dir.join("lazel.toml")).unwrap();
+    let parsed: toml::Value = toml::from_str(&config).unwrap();
+    let projects = parsed["projects"].as_table().unwrap();
+    assert_eq!(projects.len(), 6);
+    for (id, relative, command) in [
+        ("hybrid", ".", "cargo test"),
+        ("hybrid-python", ".", "uv run pytest"),
+        ("ui", "apps/ui", "pnpm test"),
+        ("space", "apps/Space ü", "pnpm test"),
+        ("ui-js", "packages/ui", "npm test"),
+        ("api", "packages/api", "uv run pytest"),
+    ] {
+        let project = &projects[id];
+        assert_eq!(
+            Path::new(project["dir"].as_str().unwrap()),
+            Path::new(relative)
+        );
+        assert_eq!(project["tasks"]["test"]["command"].as_str(), Some(command));
+        if relative != "." {
+            assert!(!dir.join(relative).join("lazel.toml").exists());
+        }
+    }
+    assert!(!dir.join(".gitignore").exists());
+    let rerun = lazel_init(&dir, &["--force"]);
+    assert!(rerun.status.success(), "{rerun:?}");
+    assert_eq!(fs::read_to_string(dir.join("lazel.toml")).unwrap(), config);
+
+    let dry = Command::new(env!("CARGO_BIN_EXE_lazel"))
+        .current_dir(&dir)
+        .args(["run", "--dry=json", "test"])
+        .output()
+        .unwrap();
+    assert!(dry.status.success(), "{dry:?}");
+    let plan = String::from_utf8(dry.stdout).unwrap();
+    for name in projects.keys() {
+        assert!(plan.contains(&format!("\"{name}:test\"")), "{plan}");
+    }
+}
+
+#[test]
+fn language_overrides_bypass_workspace_discovery() {
     let root = tempfile::tempdir().unwrap();
     let dir = root.path().join("hybrid");
     fs::create_dir(&dir).unwrap();
@@ -96,12 +160,8 @@ fn fails_on_multiple_root_languages_and_supports_lang_aliases_and_lockfiles() {
     fs::write(dir.join("package.json"), "{}").unwrap();
     fs::write(dir.join("pnpm-lock.yaml"), "").unwrap();
 
-    let ambiguous = lazel_init(&dir, &[]);
-    assert_error(&ambiguous, "multiple languages detected");
-    let stderr = String::from_utf8_lossy(&ambiguous.stderr);
-    assert!(stderr.contains("rust, js"), "{stderr}");
-    assert!(stderr.contains("--lang"), "{stderr}");
-    assert!(!dir.join("lazel.toml").exists());
+    fs::create_dir(dir.join("api")).unwrap();
+    fs::write(dir.join("api/pyproject.toml"), "").unwrap();
 
     let override_ts = lazel_init(&dir, &["--lang", "ts"]);
     assert!(override_ts.status.success(), "{override_ts:?}");
@@ -112,6 +172,8 @@ fn fails_on_multiple_root_languages_and_supports_lang_aliases_and_lockfiles() {
     assert!(config.contains("command = \"pnpm run build\""), "{config}");
     assert!(config.contains("command = \"pnpm test\""), "{config}");
     assert!(config.contains("command = \"pnpm run lint\""), "{config}");
+    assert!(!config.contains("cargo build"), "{config}");
+    assert!(!config.contains("[projects.api]"), "{config}");
 
     fs::write(dir.join("uv.lock"), "").unwrap();
     let override_py = lazel_init(&dir, &["--lang", "py", "--force"]);
@@ -156,12 +218,16 @@ fn falls_back_to_generic_with_notice_and_runs_end_to_end() {
 fn explicit_generic_override_omits_fallback_notice() {
     let root = tempfile::tempdir().unwrap();
     let dir = root.path().join("blank");
-    fs::create_dir(&dir).unwrap();
+    fs::create_dir_all(dir.join("api")).unwrap();
+    fs::write(dir.join("api/pyproject.toml"), "").unwrap();
 
     let output = lazel_init(&dir, &["--lang", "generic"]);
     assert!(output.status.success(), "{output:?}");
     let stderr = String::from_utf8(output.stderr).unwrap();
     assert!(stderr.is_empty(), "unexpected stderr: {stderr}");
+    let config = fs::read_to_string(dir.join("lazel.toml")).unwrap();
+    assert!(config.contains("Configure your build command"), "{config}");
+    assert!(!config.contains("[projects.api]"), "{config}");
 }
 
 #[test]

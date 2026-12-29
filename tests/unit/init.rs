@@ -1,122 +1,102 @@
 use super::*;
 
 #[test]
-fn detects_each_supported_root_language_and_ignores_subdirectories() {
-    let cases = [
-        ("Cargo.toml", Template::Rust),
-        ("package.json", Template::Js(JsPackageManager::Npm)),
-        ("pyproject.toml", Template::Python(PythonRunner::Direct)),
-        ("setup.py", Template::Python(PythonRunner::Direct)),
-        ("requirements.txt", Template::Python(PythonRunner::Direct)),
-        ("go.mod", Template::Go),
-    ];
-
-    for (marker, expected) in cases {
-        let dir = tempfile::tempdir().unwrap();
-        fs::write(dir.path().join(marker), "").unwrap();
-        let nested = dir.path().join("nested");
-        fs::create_dir(&nested).unwrap();
-        fs::write(nested.join("Cargo.toml"), "").unwrap();
-        fs::write(nested.join("package.json"), "").unwrap();
-        fs::write(nested.join("go.mod"), "").unwrap();
-
-        assert_eq!(
-            resolve_template(dir.path(), None).unwrap(),
-            (expected, false)
-        );
+fn discovers_root_and_nested_projects_and_deduplicates_markers() {
+    let root = tempfile::tempdir().unwrap();
+    let dir = root.path();
+    let web = dir.join("apps/web");
+    fs::create_dir_all(&web).unwrap();
+    fs::write(web.join("package.json"), "{}").unwrap();
+    assert_eq!(
+        discover_projects(dir).unwrap(),
+        [(web.clone(), InitLanguage::Js)]
+    );
+    for name in [
+        "Cargo.toml",
+        "go.mod",
+        "pyproject.toml",
+        "setup.py",
+        "requirements.txt",
+    ] {
+        fs::write(dir.join(name), "").unwrap();
     }
-}
-
-#[test]
-fn treats_multiple_python_markers_as_single_language() {
-    let dir = tempfile::tempdir().unwrap();
-    fs::write(dir.path().join("pyproject.toml"), "").unwrap();
-    fs::write(dir.path().join("requirements.txt"), "").unwrap();
-    fs::write(dir.path().join("setup.py"), "").unwrap();
-
     assert_eq!(
-        resolve_template(dir.path(), None).unwrap(),
-        (Template::Python(PythonRunner::Direct), false)
+        discover_projects(dir).unwrap(),
+        [
+            (dir.to_path_buf(), InitLanguage::Rust),
+            (dir.to_path_buf(), InitLanguage::Python),
+            (dir.to_path_buf(), InitLanguage::Go),
+            (web, InitLanguage::Js),
+        ]
     );
 }
 
 #[test]
-fn ignores_directories_named_like_markers() {
-    let dir = tempfile::tempdir().unwrap();
-    fs::create_dir(dir.path().join("Cargo.toml")).unwrap();
-
-    assert_eq!(
-        resolve_template(dir.path(), None).unwrap(),
-        (Template::Generic, true)
-    );
+fn excludes_unrelated_trees_and_non_regular_markers() {
+    let root = tempfile::tempdir().unwrap();
+    let dir = root.path();
+    fs::create_dir(dir.join("Cargo.toml")).unwrap();
+    for name in [
+        ".cache",
+        "node_modules",
+        "target",
+        "venv",
+        "__pycache__",
+        "dist",
+        "build",
+        "nested-git",
+        "nested-workspace",
+    ] {
+        let skipped = dir.join(name);
+        fs::create_dir_all(skipped.join("child")).unwrap();
+        fs::write(skipped.join("Cargo.toml"), "").unwrap();
+        fs::write(skipped.join("child/package.json"), "{}").unwrap();
+    }
+    fs::write(dir.join("nested-git/.git"), "gitdir: elsewhere").unwrap();
+    fs::write(dir.join("nested-workspace/lazel.toml"), "").unwrap();
+    #[cfg(unix)]
+    let _outside = {
+        let outside = tempfile::tempdir().unwrap();
+        fs::write(outside.path().join("Cargo.toml"), "").unwrap();
+        std::os::unix::fs::symlink(outside.path(), dir.join("linked-dir")).unwrap();
+        std::os::unix::fs::symlink(outside.path().join("Cargo.toml"), dir.join("go.mod")).unwrap();
+        outside
+    };
+    assert!(discover_projects(dir).unwrap().is_empty());
 }
 
 #[test]
-fn fails_on_multiple_root_languages_and_allows_override() {
-    let dir = tempfile::tempdir().unwrap();
-    fs::write(dir.path().join("Cargo.toml"), "").unwrap();
-    fs::write(dir.path().join("package.json"), "").unwrap();
-    fs::write(dir.path().join("pnpm-lock.yaml"), "").unwrap();
+fn chooses_nearest_lockfiles_without_crossing_target_boundary() {
+    let parent = tempfile::tempdir().unwrap();
+    let root = parent.path().join("workspace");
+    let child = root.join("apps/web");
+    fs::create_dir_all(&child).unwrap();
+    fs::write(parent.path().join("yarn.lock"), "").unwrap();
+    let js = || template_for(&child, &root, InitLanguage::Js).unwrap();
+    let python = || template_for(&child, &root, InitLanguage::Python).unwrap();
+    assert_eq!(js(), Template::Js(JsPackageManager::Npm));
+    assert_eq!(python(), Template::Python(PythonRunner::Direct));
 
-    let error = resolve_template(dir.path(), None).unwrap_err().to_string();
-    assert!(error.contains("rust, js"), "{error}");
-    assert!(error.contains("--lang"), "{error}");
+    fs::write(root.join("pnpm-lock.yaml"), "").unwrap();
+    fs::write(root.join("uv.lock"), "").unwrap();
+    assert_eq!(js(), Template::Js(JsPackageManager::Pnpm));
+    assert_eq!(python(), Template::Python(PythonRunner::Uv));
 
-    assert_eq!(
-        resolve_template(dir.path(), Some(InitLanguage::Js)).unwrap(),
-        (Template::Js(JsPackageManager::Pnpm), false)
-    );
-    assert_eq!(
-        resolve_template(dir.path(), Some(InitLanguage::Generic)).unwrap(),
-        (Template::Generic, false)
-    );
-}
+    fs::write(child.join("package-lock.json"), "").unwrap();
+    fs::write(child.join("poetry.lock"), "").unwrap();
+    assert_eq!(js(), Template::Js(JsPackageManager::Npm));
+    assert_eq!(python(), Template::Python(PythonRunner::Poetry));
 
-#[test]
-fn falls_back_to_generic_when_no_marker_is_present() {
-    let dir = tempfile::tempdir().unwrap();
-    assert_eq!(
-        resolve_template(dir.path(), None).unwrap(),
-        (Template::Generic, true)
-    );
-}
-
-#[test]
-fn detects_js_lockfile_precedence() {
-    let dir = tempfile::tempdir().unwrap();
-    fs::write(dir.path().join("package.json"), "{}").unwrap();
-    assert_eq!(detect_js_manager(dir.path()), JsPackageManager::Npm);
-
-    fs::write(dir.path().join("bun.lockb"), "").unwrap();
-    assert_eq!(
-        detect_js_manager(dir.path()),
-        JsPackageManager::Bun("bun.lockb")
-    );
-
-    fs::write(dir.path().join("bun.lock"), "").unwrap();
-    assert_eq!(
-        detect_js_manager(dir.path()),
-        JsPackageManager::Bun("bun.lock")
-    );
-
-    fs::write(dir.path().join("yarn.lock"), "").unwrap();
-    assert_eq!(detect_js_manager(dir.path()), JsPackageManager::Yarn);
-
-    fs::write(dir.path().join("pnpm-lock.yaml"), "").unwrap();
-    assert_eq!(detect_js_manager(dir.path()), JsPackageManager::Pnpm);
-}
-
-#[test]
-fn detects_python_lockfile_precedence() {
-    let dir = tempfile::tempdir().unwrap();
-    fs::write(dir.path().join("pyproject.toml"), "").unwrap();
-    assert_eq!(detect_python_runner(dir.path()), PythonRunner::Direct);
-
-    fs::write(dir.path().join("poetry.lock"), "").unwrap();
-    assert_eq!(detect_python_runner(dir.path()), PythonRunner::Poetry);
-
-    fs::write(dir.path().join("uv.lock"), "").unwrap();
-    assert_eq!(detect_python_runner(dir.path()), PythonRunner::Uv);
+    fs::write(child.join("bun.lockb"), "").unwrap();
+    assert_eq!(js(), Template::Js(JsPackageManager::Bun("bun.lockb")));
+    fs::write(child.join("bun.lock"), "").unwrap();
+    assert_eq!(js(), Template::Js(JsPackageManager::Bun("bun.lock")));
+    fs::write(child.join("yarn.lock"), "").unwrap();
+    assert_eq!(js(), Template::Js(JsPackageManager::Yarn));
+    fs::write(child.join("pnpm-lock.yaml"), "").unwrap();
+    fs::write(child.join("uv.lock"), "").unwrap();
+    assert_eq!(js(), Template::Js(JsPackageManager::Pnpm));
+    assert_eq!(python(), Template::Python(PythonRunner::Uv));
 }
 
 #[test]
@@ -218,7 +198,10 @@ fn every_rendered_template_loads_cleanly_and_includes_caching_hints() {
 
     for &(template, expected_tasks) in cases {
         let dir = tempfile::tempdir().unwrap();
-        let rendered = render_config("demo_app", template);
+        let rendered = format!(
+            "{CONFIG_HEADER}\n\n{}",
+            render_project("demo_app", ".", template)
+        );
         assert!(rendered.contains(".lazel/"), "{rendered}");
         assert!(rendered.contains(".gitignore"), "{rendered}");
         assert!(rendered.contains("# cache = true"), "{rendered}");

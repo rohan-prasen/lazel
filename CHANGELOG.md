@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+- `lazel init` now discovers Rust, JS/TS, Python, and Go projects at the
+  workspace root and below it, and generates one root `lazel.toml`.
+  Mixed-language roots no longer require `--lang`; use it to request a
+  single root template instead.
+
 ## [0.1.8]
 
 - Added explicit project dependencies (`[projects.<name>].depends_on`) with
